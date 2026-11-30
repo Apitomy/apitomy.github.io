@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2159,8 +2159,23 @@ allowlist.</p>
 <tbody>
 <tr>
 <td><code>axiom.stream-pipeline.poll-interval</code></td>
-<td><code>5s</code></td>
-<td>How often the event stream orchestrator evaluates unprocessed (event, subscription) pairs</td>
+<td><code>60s</code></td>
+<td>How often the event stream orchestrator runs its scheduled tick: a safety net for wake-ups, and the cadence of automatic retries of failed entries</td>
+</tr>
+<tr>
+<td><code>axiom.stream-pipeline.wake-on-ingest</code></td>
+<td><code>true</code></td>
+<td>Process new stream events, manual retries and subscription changes as soon as they are committed. When <code>false</code>, only the scheduled tick processes events</td>
+</tr>
+<tr>
+<td><code>axiom.stream-pipeline.ingest-grace</code></td>
+<td><code>5m</code></td>
+<td>How far before a subscription's last scan an incremental scan starts, to catch events committed late</td>
+</tr>
+<tr>
+<td><code>axiom.stream-pipeline.full-scan-interval</code></td>
+<td><code>1h</code></td>
+<td>How often every subscription is scanned over all events since its <code>processEventsFrom</code>, rather than only recently ingested events</td>
 </tr>
 <tr>
 <td><code>axiom.stream-pipeline.max-attempts</code></td>

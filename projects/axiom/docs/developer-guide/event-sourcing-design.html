@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2028,10 +2028,26 @@ expression, each routing rule executes in order. There are exactly two routing t
 </table>
 <p>A subscription with no routing rules matches events silently (useful for previewing
 matches before committing to a routing destination).</p>
-<p>Event processing is driven by <code>EventStreamOrchestrator</code>, a scheduled job that runs every
-<code>axiom.stream-pipeline.poll-interval</code> (default 5s). Each tick evaluates new events against enabled
+<p>Event processing is driven by <code>EventStreamOrchestrator</code>. Each tick evaluates new events against enabled
 subscriptions, records the result in the processing ledger (below), runs the routing rules of matching
 subscriptions, and then retries failed ledger entries that are due.</p>
+<p>Ticks are driven by work rather than by polling. A committed stream event (observed after commit through
+<code>StreamEventPersisted</code>), a manual retry, and a subscription create or update wake the orchestrator, which
+runs a tick at once on its own thread (<code>axiom.stream-pipeline.wake-on-ingest</code>, default <code>true</code>). Wake-up
+requests that arrive while a tick runs are coalesced into one more tick, and ticks never overlap. A tick
+that finds a full batch (50 events) runs again at once. The scheduled tick, every
+<code>axiom.stream-pipeline.poll-interval</code> (default 60s), is a safety net and drives automatic retries, so a
+failed entry is retried up to one poll interval after its backoff delay has passed.</p>
+<p>Ticks scan incrementally. Each subscription that has caught up keeps an in-memory cursor (the time its
+last complete scan started). The next tick only looks at events ingested (<code>created_on</code>) since the cursor,
+minus <code>axiom.stream-pipeline.ingest-grace</code> (default 5m). The grace period covers events whose transaction
+committed after a scan had already started. Such a scan walks the <code>created_on</code> index over recent events
+only, instead of every event since the subscription's <code>processEventsFrom</code>, which loads every event row.
+A subscription is scanned fully on the first tick after startup, after it is changed (<code>modifiedOn</code> or
+<code>processEventsFrom</code>) or re-enabled, while it has a backlog or a pair that could not be recorded, and every
+<code>axiom.stream-pipeline.full-scan-interval</code> (default 1h) as a safety net. An event whose transaction took
+longer than the grace period to commit (or that the cursor missed after the clock jumped back by more than
+the grace period) is still processed, but by the next full scan, up to <code>full-scan-interval</code> later.</p>
 <h3 id="starting-a-run-from-an-event">Starting a run from an event</h3>
 <p><code>create-workflow</code> rules start runs through <code>EventStreamOrchestrator.startRunFromEvent</code>. The same method is
 used for two runs that are not started by a subscription:</p>
