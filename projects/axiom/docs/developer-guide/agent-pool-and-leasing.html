@@ -2128,7 +2128,7 @@ sits in the overall runtime see <a href="stack-and-architecture.html#task-execut
 <tr>
 <td><code>AgentLease</code></td>
 <td><code>app</code></td>
-<td>Value record <code>(agentEntityId, agentEntityName, agent)</code> returned to the caller</td>
+<td>Value record <code>(agentEntityId, agentEntityName, agent, leaseId)</code> returned to the caller</td>
 </tr>
 <tr>
 <td><code>AgentLeaseEntity</code></td>
@@ -2161,7 +2161,8 @@ sits in the overall runtime see <a href="stack-and-architecture.html#task-execut
 slot's <code>agentType</code> when the lease is created. Several slots may share one <code>Agent</code> implementation.</p>
 <hr />
 <h2 id="the-agent_lease-table">The <code>agent_lease</code> Table</h2>
-<p>Defined in <code>V1__baseline.sql</code> and mapped by <code>AgentLeaseEntity</code>:</p>
+<p>Defined in <code>V1__baseline.sql</code> (unique <code>agent_id</code> added by <code>V14__agent_lease_unique_agent.sql</code>) and mapped by
+<code>AgentLeaseEntity</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2179,7 +2180,7 @@ slot's <code>agentType</code> when the lease is created. Several slots may share
 <tr>
 <td><code>agent_id</code></td>
 <td><code>bigint not null</code></td>
-<td>Foreign key to <code>agent (id)</code></td>
+<td>Foreign key to <code>agent (id)</code>; unique (<code>uk_agent_lease_agent_id</code>)</td>
 </tr>
 <tr>
 <td><code>work_type</code></td>
@@ -2214,7 +2215,10 @@ returns <code>Optional&lt;AgentLease&gt;</code>. It never blocks. Resolution has
    match <code>capability</code> through <code>GlobMatcher.anyMatches</code> wins; a null <code>capability</code> matches any agent.</li>
 </ol>
 <p><code>engine</code> restricts candidates to <code>agentType == engine</code>; a null or blank engine allows any type. On success
-<code>createLease</code> persists an <code>AgentLeaseEntity</code> and returns an <code>AgentLease</code> carrying the resolved <code>Agent</code>.</p>
+<code>createLease</code> inserts an <code>AgentLeaseEntity</code> in its own <code>requiringNew</code> transaction and returns an <code>AgentLease</code>
+carrying the resolved <code>Agent</code> and the lease row's <code>leaseId</code>. If the insert violates the unique <code>agent_id</code>
+constraint (another caller leased the agent concurrently), the agent is treated as busy: tier 1 returns empty
+and tier 2 moves on to the next candidate.</p>
 <p>Current callers:</p>
 <table>
 <thead>
@@ -2252,8 +2256,9 @@ engine, configure more agent slots of that <code>agentType</code>.</p>
 <li><strong>Script and node action types never lease</strong> — <code>doExecuteTask</code> hands <code>executionMode</code> <code>script</code> and <code>node</code>
   tasks to <code>ScriptExecutionService</code> and <code>NodeExecutionService</code> before the pool is consulted.</li>
 </ul>
-<p>The one-slot rule is enforced in application code (<code>isLeased</code> then insert); the table has no unique
-constraint on <code>agent_id</code>.</p>
+<p>The one-slot rule is enforced atomically by the unique constraint on <code>agent_lease.agent_id</code>; <code>isLeased</code> is
+only a fast pre-check. Leases are requested concurrently by <code>TaskQueuePoller</code>, <code>afterTaskFinished</code> callbacks
+and <code>RunSummaryService</code>, so the check alone is not enough.</p>
 <hr />
 <h2 id="when-no-agent-is-available">When No Agent Is Available</h2>
 <p>When <code>tryLease</code> returns empty for a task, <code>doExecuteTask</code> asks <code>AgentPool.hasEnabledAgent(engine)</code>:</p>
@@ -2294,8 +2299,9 @@ concurrentExecution = SKIP)</code>. Each tick selects the distinct <code>subject
 by a different subject does not wake waiting tasks; they wait for the poller.</p>
 <hr />
 <h2 id="releasing-a-lease">Releasing a Lease</h2>
-<p><code>AgentPool.release(lease)</code> is <code>@Transactional</code>, ignores null, and deletes <strong>all</strong> <code>agent_lease</code> rows for
-<code>lease.agentEntityId()</code> (<code>delete("agentId", ...)</code>).</p>
+<p><code>AgentPool.release(lease)</code> is <code>@Transactional</code>, ignores null, and deletes only the lease's own row
+(<code>delete("id", lease.leaseId())</code>), so releasing a stale lease never frees an agent that has been leased
+again. A lease without a <code>leaseId</code> (constructed by tests or mocks) falls back to deleting by <code>agentId</code>.</p>
 <p>In <code>TaskExecutionService</code> the lease is wrapped in a <code>releaseLease</code> <code>Runnable</code> guarded by an <code>AtomicBoolean</code>,
 so it is released exactly once on whichever path ends the task:</p>
 <ul>
