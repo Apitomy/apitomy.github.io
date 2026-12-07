@@ -2261,17 +2261,19 @@ only a fast pre-check. Leases are requested concurrently by <code>TaskQueuePolle
 and <code>RunSummaryService</code>, so the check alone is not enough.</p>
 <hr />
 <h2 id="when-no-agent-is-available">When No Agent Is Available</h2>
-<p>When <code>tryLease</code> returns empty for a task, <code>doExecuteTask</code> asks <code>AgentPool.hasEnabledAgent(engine)</code>:</p>
+<p>When <code>tryLease</code> returns empty for a task, <code>doExecuteTask</code> asks
+<code>AgentPool.hasEligibleAgent(capability, engine, assignedAgent)</code>. It applies the same matching rules as
+<code>tryLease</code> but ignores leases: the explicitly assigned agent counts if it is enabled and of the required
+engine; otherwise any enabled agent of the required engine whose capabilities glob-match <code>action:&lt;name&gt;</code>
+counts.</p>
 <ul>
-<li><strong>A suitable engine exists but is busy</strong> — the task is left <code>Pending</code> and nothing else happens (logged at
+<li><strong>An eligible agent exists but is busy</strong> — the task is left <code>Pending</code> and nothing else happens (logged at
   debug: <code>All &lt;engine&gt; agents busy, task &lt;id&gt; stays pending</code>). There is no in-memory queue; the <code>task</code> table
   <em>is</em> the queue.</li>
-<li><strong>No enabled agent of that engine exists</strong> — the task is failed with <code>noAgentMessage(...)</code>, e.g.
-  <code>No enabled agent of type 'opencode' is configured for action type '&lt;name&gt;'. Add one under Components →
-  Agents.</code></li>
+<li><strong>No enabled agent could ever serve the task</strong> (wrong engine, or no capability match) — the task is failed
+  with <code>noAgentMessage(...)</code>, e.g. <code>No enabled agent of type 'opencode' with a capability matching
+  'action:&lt;name&gt;' is configured for action type '&lt;name&gt;'. Add one under Components → Agents.</code></li>
 </ul>
-<p>Note that <code>hasEnabledAgent</code> only checks the engine, not capabilities. A task whose capability no enabled agent
-matches, but whose engine has an enabled agent, stays <code>Pending</code> rather than failing.</p>
 <p><code>RunSummaryService</code> handles an empty lease on its own (it does not retry through the poller).</p>
 <h3 id="retrying-taskqueuepoller">Retrying: <code>TaskQueuePoller</code></h3>
 <p><code>TaskQueuePoller.pollTaskQueue</code> is <code>@Scheduled(every = "${axiom.task-queue.poll-interval:5s}",
@@ -2354,7 +2356,7 @@ starts, so no poller can dispatch first) and calls <code>failInterruptedTasks</c
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>     │                            │◀──Optional&lt;AgentLease&gt;──│                    │
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>     │                            │                         │                    │
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>     │                            │ empty:                  │                    │
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>     │                            │  hasEnabledAgent(engine)│                    │
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>     │                            │  hasEligibleAgent(...)  │                    │
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>     │                            │   true  → stay Pending ─┼─ retried next tick │
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>     │                            │   false → failTask      │                    │
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>     │                            │                         │                    │
