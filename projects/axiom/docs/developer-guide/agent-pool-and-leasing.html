@@ -2307,17 +2307,20 @@ so it is released exactly once on whichever path ends the task:</p>
 <p><code>RunSummaryService</code> releases in a <code>finally</code> block after waiting on the future with a deadline; on timeout or
 interruption it first calls <code>Agent.cancel(executionId)</code> and <code>future.cancel(true)</code>.</p>
 <h3 id="task-cancellation">Task Cancellation</h3>
-<p>Cancelling a task does <strong>not</strong> release its lease or stop the agent:</p>
+<p>Cancelling a task stops its agent and releases its lease:</p>
 <ul>
 <li><code>SubjectsResourceImpl.cancelTask</code> marks the task <code>Failed</code> with output <code>Cancelled by user</code> and completes its
   trace.</li>
 <li><code>WorkflowExecutionService.cancelWorkflowRun</code> marks the run's <code>Pending</code>/<code>InProgress</code> tasks <code>Failed</code> with
   output <code>Cancelled: workflow was cancelled</code>.</li>
 </ul>
-<p>Neither calls <code>Agent.cancel</code> nor <code>AgentPool.release</code>. The agent keeps running and the slot stays leased
-until <code>execute</code> completes (bounded by the action type's <code>timeoutSeconds</code>, default <code>120</code>). The completion
-callback still releases the lease; <code>onTaskCompleted</code> then sees via <code>TaskFinishGuard.lockRunAndCheckUnfinished</code>
-that the task is already finished, discards the result, and calls <code>releaseFinishedTaskResources</code> (temp file
+<p>Both then call <code>TaskExecutionService.cancelRunningTask(taskId)</code>. Agent tasks are launched with execution ID
+<code>task-&lt;taskId&gt;</code> and tracked in an in-memory map until <code>execute</code> completes. Once the cancelling transaction
+commits (nothing happens on rollback), <code>cancelRunningTask</code> removes the entry, calls
+<code>Agent.cancel(executionId)</code> to kill the agent process, and runs the task's <code>releaseLease</code>. It does nothing for tasks with no agent in flight (pending, script or node tasks). Because <code>releaseLease</code> is
+guarded by the same <code>AtomicBoolean</code>, the completion callback that fires when the killed process exits does
+not release a second time; <code>onTaskCompleted</code> then sees via <code>TaskFinishGuard.lockRunAndCheckUnfinished</code> that
+the task is already finished, discards the result, and calls <code>releaseFinishedTaskResources</code> (temp file
 cleanup and next-task dispatch).</p>
 <hr />
 <h2 id="crash-recovery-releaseorphanedleases">Crash Recovery: <code>releaseOrphanedLeases</code></h2>
