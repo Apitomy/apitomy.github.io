@@ -2325,7 +2325,7 @@ sessions — see <a href="../user-guide/ai-assistant.html">AI Assistant</a>.</p>
 <tbody>
 <tr>
 <td><code>axiom.workspace.root</code></td>
-<td><code>~/.axiom/workspaces</code></td>
+<td><code>&lt;axiom.home&gt;/workspaces</code> (default <code>~/.axiom/workspaces</code>)</td>
 <td>Root directory for subject workspaces (one <code>subject-&lt;id&gt;</code> directory per subject)</td>
 </tr>
 </tbody>
@@ -2415,7 +2415,8 @@ development with persistent data, activate the <code>persist</code> profile:</p>
 using the <code>persist</code> or <code>prod</code> profiles.</p>
 <h2 id="secrets-and-encryption">Secrets and Encryption</h2>
 <p>Secret values (API tokens, credentials) are encrypted at rest using a key that Axiom
-generates automatically on first startup and stores at <code>~/.axiom/secret.key</code>. This key
+generates automatically on first startup and stores at <code>&lt;axiom.home&gt;/secret.key</code> (default
+<code>~/.axiom/secret.key</code>). This key
 is separate from the database — see
 <a href="../developer-guide/upgrading-and-backups.html">Upgrading and Backups</a> for what to back up
 and restore together.</p>

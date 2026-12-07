@@ -2045,6 +2045,10 @@ agent implementations: Claude Code, OpenCode, and GitHub Copilot CLI.</p>
 <td>Whether this agent can back AI Assistant sessions (default: <code>false</code>)</td>
 </tr>
 <tr>
+<td><code>AgentMcpManager getTaskMcpManager()</code></td>
+<td>Per-task MCP manager, or <code>null</code> (default) if the agent only consumes the generated config file</td>
+</tr>
+<tr>
 <td><code>CompletableFuture&lt;AgentResult&gt; execute(AgentRequest request)</code></td>
 <td>Invoke the agent with a prompt</td>
 </tr>
@@ -2074,7 +2078,9 @@ from <strong>Settings &gt; AI Engine</strong> in the UI.</p>
   tokens, success flag, execution log</li>
 </ul>
 <h3 id="mcp-support-optional">MCP Support (Optional)</h3>
-<p>If your agent supports MCP tool servers, implement <code>AgentMcpManager</code>:</p>
+<p>If your agent registers MCP tool servers by means other than the <code>mcpServers</code> config file Axiom generates
+for every task (OpenCode does this through its HTTP API), implement <code>AgentMcpManager</code> and return it from
+<code>Agent.getTaskMcpManager()</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2089,12 +2095,17 @@ from <strong>Settings &gt; AI Engine</strong> in the UI.</p>
 </tr>
 <tr>
 <td><code>void cleanup(Long workItemId)</code></td>
-<td>Clean up after work item completion</td>
+<td>Clean up after work item completion (default: no-op)</td>
+</tr>
+<tr>
+<td><code>boolean isServerRegistered(String serverName)</code></td>
+<td>Whether a dynamically registered server is present (default: <code>true</code>)</td>
 </tr>
 </tbody>
 </table>
-<p><code>AgentRegistry.getMcpManager(agentType)</code> resolves the MCP manager for a given agent
-type when the <code>Agent</code> implementation also implements <code>AgentMcpManager</code>.</p>
+<p><code>AgentRegistry.getMcpManager(agentType)</code> resolves the MCP manager returned by the agent's
+<code>getTaskMcpManager()</code>. A null, blank or unknown type resolves to the default agent type, and an agent without
+a manager gets a no-op manager.</p>
 <h3 id="reference-implementations">Reference Implementations</h3>
 <ul>
 <li><strong>Claude Code</strong>: <code>agents/claude-code/src/main/java/.../ClaudeCodeAgent.java</code> —
@@ -2144,11 +2155,16 @@ records) defined in <code>core</code>.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>boolean persistEvent(NormalizedEvent event)</code></td>
-<td>Persist a normalized event, deduplicated by source event ID; fires an SSE update on success</td>
+<td><code>PersistOutcome persistEvent(NormalizedEvent event)</code></td>
+<td>Persist a normalized event, deduplicated per event source by source event ID; returns <code>PERSISTED</code>, <code>PERSISTED_INVALID</code> (stored with schema validation errors) or <code>DUPLICATE</code>, and fires a <code>StreamEventPersisted</code> CDI event that triggers routing</td>
+</tr>
+<tr>
+<td><code>Set&lt;String&gt; existingSourceEventIds(String eventSourceId, Collection&lt;String&gt; sourceEventIds)</code></td>
+<td>Which of the given source event IDs the event source has already stored</td>
 </tr>
 </tbody>
 </table>
+<p>Pollers typically count outcomes with <code>IngestTally</code> to build the poll log message.</p>
 <h3 id="implementation-pattern">Implementation Pattern</h3>
 <ol>
 <li>Create a scheduled poller with <code>@Scheduled</code> and <code>concurrentExecution = SKIP</code></li>
@@ -2273,10 +2289,12 @@ validated. It is called by:</p>
 <li><code>ToolsResourceImpl</code> — tool validate and create endpoints</li>
 <li><code>ActionResourceImpl</code> — action type validate and create endpoints</li>
 <li><code>SubscriptionsResourceImpl</code> — subscription create and update</li>
+<li><code>EventSourcesResourceImpl</code> — event source create and update</li>
 <li><code>ImportExportService</code> — configuration-pack import (including import from the UI) and assistant Apply</li>
 <li><code>AssistantItemValidator</code> — the Configuration Assistant's live feedback, the <code>axiom_validate_item</code> MCP
   tool, and <code>POST /api/v1/assistant/sessions/{sessionId}/validate</code></li>
-<li><code>CompositionValidator</code> and <code>CompositionPublisher</code> — Workflow Workbench draft validation and publishing</li>
+<li><code>CompositionValidator</code> — Workflow Workbench draft validation, also used by <code>CompositionPublisher</code> when
+  publishing</li>
 </ul>
 <p>Workflow publishing does not call the service. <code>WorkflowPublisher</code> calls
 <code>WorkflowContentRules.engineProblems</code> and <code>WorkflowContentRules.startInputViolation</code> directly. The service's

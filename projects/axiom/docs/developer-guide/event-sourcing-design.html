@@ -1984,8 +1984,11 @@ from the secrets store), default provider secret (<code>GH_TOKEN</code>/<code>GI
 by all event sources.</p>
 <ul>
 <li>Each event has a UUID primary key and a well-defined typed payload determined by its
-  event type (26 types across issue, PR, and repository events)</li>
-<li>Deduplication via unique index on <code>source_event_id</code></li>
+  event type (31 types across issue, PR, and repository events)</li>
+<li>Deduplication via a unique constraint on (<code>event_source_id</code>, <code>source_event_id</code>)</li>
+<li>Events published through the SDK (<code>POST /stream/events</code>, <code>axiom_fire_event</code>) are stored by
+  <code>SystemEventPublisher</code> under the <code>sdk</code> event source with a caller-chosen type; they bypass
+  <code>EventStreamService</code> and its schema validation</li>
 <li>Configurable retention via the <code>eventRetentionDays</code> setting</li>
 <li>Browsable via REST API (<code>GET /stream/events</code>) and the Event Stream UI page</li>
 </ul>
@@ -2017,7 +2020,7 @@ expression, each routing rule executes in order. There are exactly two routing t
 <tr>
 <td><code>create-workflow</code></td>
 <td><code>workflowDefinitionId</code> (or <code>workflowDefinitionName</code>, resolved to the id on save)</td>
-<td>Finds or auto-creates a Subject from the event's <code>ref</code> URL, then starts a new workflow run of the specified definition on that subject, with <code>subjectId</code>, <code>ref</code>, and <code>event</code> in its context. If the subject already has an active (<code>running</code> or <code>waiting</code>) run of that definition, no run is started or queued: the outcome records a <code>skipped</code> <code>workflow-run</code> item.</td>
+<td>Finds or auto-creates a Subject from the event's <code>ref</code> URL, then starts a new workflow run of the specified definition on that subject. The run's context gets the standard inputs (<code>subject</code>, <code>event</code>) that the workflow's Start node declares (see <a href="workflow-input-contract.html">Workflow Input Contract</a>). If the subject already has an active (<code>running</code> or <code>waiting</code>) run of that definition, no run is started or queued: the outcome records a <code>skipped</code> <code>workflow-run</code> item.</td>
 </tr>
 <tr>
 <td><code>workflow-dispatch</code></td>
@@ -2060,16 +2063,16 @@ used for two runs that are not started by a subscription:</p>
 <li><strong>Re-runs.</strong> <code>POST /workflow/runs/{runId}/rerun</code> re-runs a failed run. When the failed run was started
   from an event that still exists, the re-run is started from that event.</li>
 </ul>
-<p><code>startRunFromEvent</code> finds or creates the subject from the event's <code>ref</code>, puts the event into the run's
-context as <code>event</code>, and starts the run in its own transaction with the event recorded as its trigger. The
-run, its trace and its <code>event</code> context are the same however the run was started. The difference is the
-ledger: only a subscription's <code>create-workflow</code> rule has a ledger entry. Manual runs and re-runs write no
+<p><code>startRunFromEvent</code> finds or creates the subject from the event's <code>ref</code>, makes the event available as the
+<code>event</code> standard input (put into the context when the Start node declares it), and starts the run in its
+own transaction with the event recorded as its trigger. The run, its trace and its <code>event</code> context are the
+same however the run was started. The difference is the ledger: only a subscription's <code>create-workflow</code> rule has a ledger entry. Manual runs and re-runs write no
 ledger entry and no routing outcome, so their <code>trigger_ledger_id</code> is null. If the subject already has an
 active run of the workflow, a manual run fails with HTTP 409 (a routing rule records a <code>skipped</code> item
 instead).</p>
 <h2 id="processing-ledger">Processing Ledger</h2>
 <p>The <code>event_processing_ledger</code> table provides durable, restart-safe event processing.
-Each <code>(event_id, subscription_id)</code> pair gets a ledger entry with one of four statuses:</p>
+Each <code>(event_id, subscription_id)</code> pair gets a ledger entry with one of six statuses:</p>
 <table>
 <thead>
 <tr>
@@ -2104,6 +2107,11 @@ Each <code>(event_id, subscription_id)</code> pair gets a ledger entry with one 
 <td>The last allowed attempt failed</td>
 <td>Terminal unless retried manually (one more attempt).</td>
 </tr>
+<tr>
+<td><code>filter_error</code></td>
+<td>The subscription's filter could not be evaluated against the event; no route ran (fail closed)</td>
+<td>Not retried automatically. A manual retry, or an update of the subscription (<code>retryFilterErrors</code>), makes it <code>failed</code> and due with <code>attempt_count</code> reset to 0.</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Key behaviors:</strong>
@@ -2129,11 +2137,13 @@ Each <code>(event_id, subscription_id)</code> pair gets a ledger entry with one 
   retry" from "gave up" by status alone), "(giving up after N attempts)" is appended to its error message and
   a WARN is logged once.
 - <strong>Manual retry:</strong> <code>POST /stream/events/{eventId}/processing/{ledgerId}/retry</code> (the retry button on the
-  event detail page) makes a <code>failed</code> or <code>exhausted</code> entry <code>failed</code> and due immediately, with one
-  conditional update (<code>... where status in ('failed', 'exhausted')</code>); it returns 409 for any other status,
+  event detail page) makes a <code>failed</code>, <code>exhausted</code> or <code>filter_error</code> entry <code>failed</code> and due immediately,
+  with one conditional update (<code>... where status in ('failed', 'exhausted', 'filter_error')</code>); it returns
+  409 for any other status,
   including an attempt in progress (<code>pending</code>), so it can never make a running attempt due again or roll
   back its attempt count. It does not reset
-  <code>attempt_count</code>, so attempt numbers keep increasing and an exhausted entry gets exactly one more attempt:
+  <code>attempt_count</code> (except for <code>filter_error</code> entries, since re-evaluating a filter is not a routing
+  attempt), so attempt numbers keep increasing and an exhausted entry gets exactly one more attempt:
   if it fails it is exhausted again.
 - <strong>Attempt history:</strong> Every <code>routing_outcome</code> records its <code>attempt_number</code>, so the outcomes of an entry
   group into attempts; the processing API returns them all with the entry's attempt fields and the
@@ -2147,14 +2157,15 @@ Each <code>(event_id, subscription_id)</code> pair gets a ledger entry with one 
   k-th completed outcome of that type. Rules run in order and stop at the first failure, so this is exact
   while the subscription's rules are unchanged; editing the rules between attempts can skip or replay
   the wrong rule.
-- <strong>Processing failures count:</strong> A failure outside the routing rules (building the event context or
-  evaluating the filter) is recorded as a failed outcome with routing type <code>processing</code>, so it counts
+- <strong>Processing failures count:</strong> A failure outside the routing rules (for example building the event
+  context) is recorded as a failed outcome with routing type <code>processing</code>, so it counts
   toward the attempt cap. On the first pass such a failure happens before the ledger entry exists, so it
   creates a <code>failed</code> entry (attempt 1); the pair then leaves the unledgered <code>NOT IN</code> query and is only
   retried by the retry pass, with backoff and the cap. A retry of an entry without any routing-rule
   outcome re-evaluates the filter, since it may never have matched, and marks the entry <code>skipped</code> if it
-  does not match. An unparseable payload is not a failure: it is routed with an empty payload map, on the
-  first pass and on retries alike.
+  does not match. A filter that cannot be evaluated is not a processing failure: the entry becomes
+  <code>filter_error</code> (see the status table) and does not count toward the attempt cap. An unparseable payload
+  is not a failure: it is routed with an empty payload map, on the first pass and on retries alike.
 - <strong>Dedup:</strong> Unique constraint on <code>(event_id, subscription_id)</code> prevents duplicate processing.
 - <strong>Startup recovery:</strong> Orphaned <code>pending</code> entries from a previous crash are bulk-updated
   to <code>failed</code> on the first tick, then retried normally.</p>
@@ -2206,7 +2217,8 @@ running or waiting).</p>
 <ul>
 <li><strong>Started runs.</strong> A run started from an event (by a <code>create-workflow</code> rule, manually from the event, or
   as a re-run of a run started from an event) stores <code>trigger_event_id</code>; the run's <code>workflow</code> trace has
-  <code>eventId</code> set to the event; and the run's context has the event ID as <code>event.id</code>. Only runs started by a
+  <code>eventId</code> set to the event; and, when the Start node declares <code>event</code>, the run's context has the event ID
+  as <code>event.id</code>. Only runs started by a
   <code>create-workflow</code> rule also store <code>trigger_ledger_id</code>, and their outcome's <code>trace_id</code> is the run's trace.
   Runs started any other way (a schedule trigger, or a re-run of such a run) have null trigger
   fields. <code>GET /workflow/runs?triggerEventId=&lt;id&gt;</code> lists the runs started from an event; the event detail
@@ -2271,6 +2283,11 @@ items of an attempt stay on that attempt's outcome and never appear on a later a
 <td><code>/event-sources/{eventSourceId}/logs</code></td>
 <td>Poll log history</td>
 </tr>
+<tr>
+<td>GET</td>
+<td><code>/event-sources/health</code></td>
+<td>Health summary of all event sources</td>
+</tr>
 </tbody>
 </table>
 <h3 id="event-stream_1">Event Stream</h3>
@@ -2292,6 +2309,16 @@ items of an attempt stay on that attempt's outcome and never appear on a later a
 <td>POST</td>
 <td><code>/stream/events</code></td>
 <td>Publish an event under the <code>sdk</code> event source (backs the <code>axiom_fire_event</code> MCP tool)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/stream/events/histogram</code></td>
+<td>Event counts per time bucket (<code>since</code>, <code>bucket</code>, <code>eventSourceId</code>)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/stream/processing/failures</code></td>
+<td>Recent failed ledger entries (<code>limit</code>, <code>since</code>)</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -2359,6 +2386,11 @@ items of an attempt stay on that attempt's outcome and never appear on a later a
 <td>POST</td>
 <td><code>/subscriptions/preview</code></td>
 <td>Preview filter expression against existing events</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/subscriptions/summary</code></td>
+<td>Per-subscription activity summary (<code>since</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -3064,9 +3096,10 @@ when polled. In the <code>ref</code> formats below, <code>{baseUrl}</code> is th
 </tr>
 </tbody>
 </table>
-<p><strong>Deduplication:</strong> Each Events API event has a unique <code>id</code>. The poller tracks seen IDs
-per event source + repo in memory and deduplicates in the database via the <code>source_event_id</code>
-unique index.</p>
+<p><strong>Deduplication:</strong> Each Events API event has a unique <code>id</code>. For each page the poller asks
+<code>EventStreamService.existingSourceEventIds</code> which IDs the event source already stored and skips them;
+<code>persistEvent</code> and the (<code>event_source_id</code>, <code>source_event_id</code>) unique constraint deduplicate the rest. Only the
+per-repository ETag is kept in memory.</p>
 <p><strong>Polling:</strong> ETag-based conditional polling (304 on no change). Default 60-second interval.</p>
 <h2 id="jira">Jira</h2>
 <p><strong>Event detection:</strong> JQL search with <code>expand=changelog</code>, ordered by <code>updated</code>. The search requests the fields

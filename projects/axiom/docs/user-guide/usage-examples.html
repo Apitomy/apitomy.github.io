@@ -2191,8 +2191,8 @@ these three tools, ensuring it can read issue details and apply labels but nothi
 </tr>
 </tbody>
 </table>
-<p>This token is encrypted at rest and injected as an environment variable into AI agent
-subprocesses, where the <code>gh</code> CLI picks it up automatically.</p>
+<p>This token is encrypted at rest. Secrets are never injected automatically: each tool below declares
+<code>GH_TOKEN=${secret:GH_TOKEN}</code> on its <strong>Environment</strong> tab so that the <code>gh</code> CLI picks it up.</p>
 <h3 id="step-2-add-an-event-source">Step 2: Add an Event Source</h3>
 <p>Navigate to <strong>Events &gt; Event Sources</strong> and click <strong>Add Event Source</strong>:</p>
 <table>
@@ -2242,7 +2242,9 @@ comments, and other activity, and record it in the event stream.</p>
 <h3 id="step-3-create-three-tools">Step 3: Create Three Tools</h3>
 <p>Navigate to <strong>Components &gt; Tools</strong> and create each of the following tools. For each
 one, click <strong>Create Tool</strong>, enter the name, then configure the description, parameters,
-and script template on the detail page.</p>
+script template and environment on the detail page. On each tool's <strong>Environment</strong> tab, add
+<code>GH_TOKEN=${secret:GH_TOKEN}</code> (the <strong>Add secret</strong> picker fills this in); a tool does not inherit the
+calling agent's environment.</p>
 <h4 id="tool-fetch_github_labels">Tool: <code>fetch_github_labels</code></h4>
 <p>Lists all labels available on a repository. The AI agent uses this to know which labels
 it can choose from.</p>
@@ -2488,7 +2490,7 @@ and <code>event</code>) connected to an End node. In the editor:</p>
    Start and End</li>
 <li>Double-click the action node to open its properties and map its inputs from the run context:
    <code>ref</code> ← <code>context.subject.ref</code> and <code>repository</code> ← <code>context.subject.repository</code></li>
-<li>Connect Start → Auto-Label Issue → End</li>
+<li>Connect Start → Auto-Label Issue → End, removing the scaffolded direct Start → End edge if it remains</li>
 <li>Click <strong>Publish</strong></li>
 </ol>
 <div class="admonition tip">
@@ -2502,23 +2504,26 @@ and <code>event</code>) connected to an End node. In the editor:</p>
 <table>
 <thead>
 <tr>
+<th>Tab</th>
 <th>Field</th>
 <th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><strong>Filter</strong></td>
 <td><strong>Filter Expression</strong></td>
 <td><code>event.type == 'issue.created'</code></td>
 </tr>
 <tr>
+<td><strong>Info</strong></td>
 <td><strong>Enabled</strong></td>
 <td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>Under <strong>Routing Rules</strong>, add one rule of type <strong>Create Workflow</strong> and select the
-<code>Auto-Label New Issues</code> definition. Use the <strong>Preview</strong> on the subscription page to confirm the filter
+<p>On the <strong>Routing</strong> tab, click <strong>Add Routing Rule</strong>, choose the type <strong>Create Workflow</strong> and select the
+<code>Auto-Label New Issues</code> definition. Use the <strong>Preview</strong> on the <strong>Filter</strong> tab to confirm the filter
 matches the events you expect, then click <strong>Save Changes</strong>.</p>
 <h3 id="step-7-ensure-a-matching-agent-exists">Step 7: Ensure a Matching Agent Exists</h3>
 <p>Navigate to <strong>Components &gt; Agents</strong>. You need at least one enabled agent whose
@@ -2627,7 +2632,8 @@ the summary to the subject's thread with the <code>axiom_add_thread_entry</code>
 </table>
 <h3 id="step-2-create-the-tool">Step 2: Create the Tool</h3>
 <p>Navigate to <strong>Components &gt; Tools</strong> and click <strong>Create Tool</strong> with the name
-<code>github_mentions</code>. Then configure it on the detail page:</p>
+<code>github_mentions</code>. Then configure it on the detail page, and on its <strong>Environment</strong> tab add
+<code>GH_TOKEN=${secret:GH_TOKEN}</code>:</p>
 <h4 id="tool-github_mentions">Tool: <code>github_mentions</code></h4>
 <p>Queries the GitHub notifications API for all @mention notifications since a given date.</p>
 <p><strong>Info tab:</strong></p>

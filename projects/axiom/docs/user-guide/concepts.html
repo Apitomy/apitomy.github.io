@@ -2457,8 +2457,9 @@ named subject created by a schedule trigger. Every workflow run requires a subje
 <li>A <strong>workspace directory</strong> (<code>subject-&lt;id&gt;</code>) shared by every run and task on the subject</li>
 <li>A <strong>thread</strong> — a chronological log of activity (events, task results, notes)</li>
 </ul>
-<p>Subjects are found or created automatically: a <code>create-workflow</code> routing rule finds or creates the subject
-from the event's <code>ref</code> URL, and a schedule trigger creates its fixed subject on first firing.</p>
+<p>Subjects are usually found or created automatically: a <code>create-workflow</code> routing rule finds or creates the
+subject from the event's <code>ref</code> URL, and a schedule trigger creates its fixed subject on first firing. You can
+also create a subject by hand with <strong>Create Subject</strong> on the Subjects page.</p>
 <p>Subjects have <strong>no lifecycle of their own</strong>. A subject is <strong>active</strong> when any of its workflow runs is
 <code>running</code> or <code>waiting</code>, and <strong>inactive</strong> otherwise. There is nothing to close or reopen — when the work is
 done, the runs finish and the subject becomes inactive. An inactive subject is deleted (along with its
@@ -2729,9 +2730,10 @@ separately in the execution log, and receives the action type's environment in <
 <p>Validation requires a code template that exports <code>run</code>, has valid syntax, uses only built-in imports and
 contains no <code>{{</code>. It warns when the code reads an <code>inputs.NAME</code> that is not declared.</p>
 <h3 id="tasks">Tasks</h3>
-<p>A Task is a single unit of work within a workflow run. Tasks are created only when a workflow reaches an
-<code>action</code> or <code>human-task</code> node. Each task records its assigned agent, action type, execution output,
-status, cost, and duration. Task statuses:</p>
+<p>A Task is a single unit of work within a workflow run. Tasks are created when a workflow reaches an
+<code>action</code> or <code>human-task</code> node (a human task can also be created directly in the Inbox through the
+<code>POST /inbox</code> API; the Inbox lists these with the source <strong>Manual</strong>). Each task records its
+assigned agent, action type, execution output, status, cost, and duration. Task statuses:</p>
 <table>
 <thead>
 <tr>

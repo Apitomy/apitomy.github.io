@@ -1900,11 +1900,11 @@ failure passes through a rule. To find the stack trace for a trace ID, grep the 
 <td><code>eventId</code>; per routing rule also <code>traceId</code> once the started run's trace exists</td>
 </tr>
 <tr>
-<td><code>TaskExecutionService.executeTask</code>, <code>onTaskCompleted</code>, <code>failTask</code></td>
+<td><code>TaskExecutionService.executeTask</code>, <code>onTaskCompleted</code>, <code>completeHumanTask</code>, <code>failTask</code> (all via <code>taskLogContext</code>)</td>
 <td><code>traceId</code>, <code>eventId</code>, <code>subjectId</code>, <code>taskId</code>, <code>workflowRunId</code></td>
 </tr>
 <tr>
-<td><code>ScriptExecutionService.executeScript</code> (incl. the async script body)</td>
+<td><code>ScriptExecutionService.executeScript</code>, <code>NodeExecutionService.executeNode</code> (incl. the async body)</td>
 <td>as for tasks</td>
 </tr>
 <tr>

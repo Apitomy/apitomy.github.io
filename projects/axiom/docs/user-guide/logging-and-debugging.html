@@ -2275,13 +2275,15 @@ sources. Each event shows:</p>
 </ul>
 <p>Narrow the list with filter chips for <strong>Event Type</strong>, <strong>Event Source</strong>, <strong>Ref</strong> and <strong>Actor</strong> (the exact
 login, case-insensitive). Clicking an event's type, source or actor label adds it as a filter.</p>
-<p>Click any event row to open the event detail page. It has three tabs:</p>
+<p>Click any event row to open the event detail page. It has four tabs:</p>
 <ul>
 <li><strong>Event</strong> — the full typed payload. This is useful for verifying that the event source is producing the
   data you expect.</li>
 <li><strong>Processing</strong> — the event processing trail: one entry per subscription that evaluated the event, with
   its status, attempts and routing outcome (see <a href="#step-2-verify-a-subscription-matched">Step 2</a>).</li>
 <li><strong>Runs</strong> — the workflow runs started from this event, by routing rules or manually.</li>
+<li><strong>Lineage</strong> — where the event led (see
+  <a href="#following-the-chain-of-work-lineage">Following the Chain of Work</a>).</li>
 </ul>
 <p>Use <strong>Run workflow…</strong> on the event detail page to start any published workflow from the event by hand,
 for example to test a workflow against a real event. See
@@ -2361,7 +2363,7 @@ page with the label filter <code>trigger:schedule</code>, or open the trigger's 
 <h3 id="runs-tab">Runs Tab</h3>
 <p>A list of every workflow run on the subject, active and past, newest first. Click a run to open its detail
 page. Failed runs have a <strong>Re-run</strong> button that starts a new run of the latest published version of the
-workflow with the same title, labels and inputs (see
+workflow with the same title and labels; its inputs are resolved again (see
 <a href="workflows.html#re-running-a-failed-run">Re-running a Failed Run</a>).</p>
 <h3 id="tasks-tab">Tasks Tab</h3>
 <p>Shows every task created by runs on this subject. Each task lists its action type, assigned agent, status,

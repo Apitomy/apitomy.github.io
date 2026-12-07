@@ -1891,8 +1891,9 @@ are cleared: <code>trace.subject_id</code>, <code>routing_outcome.subject_id</co
 <p>Workflow runs use an allow-list of finished statuses (<code>FINISHED_WORKFLOW_RUN_STATUSES</code>), so runs in a status
 added later are kept until the list is updated. Deleting a workflow run deletes its <code>workflow_wait</code>,
 <code>workflow_event_subscription</code> and <code>workflow_run_resume</code> rows and clears <code>task.workflow_run_id</code> and
-<code>routing_outcome_item.workflow_run_id</code>. Tasks are kept: they belong to the subject and are deleted with it.
-The run's trace follows trace retention.</p>
+<code>routing_outcome_item.workflow_run_id</code>. The run's AI summary (<code>workflow_run_summary</code>) is removed by the
+database's <code>ON DELETE CASCADE</code> foreign key. Tasks are kept: they belong to the subject and are deleted with
+it. The run's trace follows trace retention.</p>
 <h2 id="data-not-covered-by-retention">Data Not Covered by Retention</h2>
 <p>Workbench test runs of draft action types and tools (<code>CompositionTestRuns</code>) are not stored in the database.
 They are kept in memory, at most 50 per composition (the oldest is dropped first), and are lost when the

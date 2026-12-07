@@ -1748,6 +1748,8 @@ endpoint, and Axiom resumes the workflow with the answers merged into context.</
 <li><strong>Title</strong> (<code>title</code>, optional) — an EL expression for the task title shown in the Inbox, for example
    <code>'Review ' += context.subject.ref</code>. When it is absent or fails, the node's name is used.</li>
 <li><strong>Description</strong> (<code>description</code>, optional) — text shown with the task.</li>
+<li><strong>Body</strong> (<code>body</code>, optional) — a Markdown body rendered by the Flow engine and shown with the task. When
+   it is absent, the description is used.</li>
 <li><strong>Inputs</strong> — mapped to read-only <code>details</code> displayed to the user for context.</li>
 <li><strong>Outputs</strong> — define the completion form fields (<code>outputSchema</code>) that the user fills in.</li>
 </ol>
@@ -1847,9 +1849,11 @@ marked <code>required</code>. Axiom also supports <strong>optional rich metadata
 <ol>
 <li>The Flow engine transitions the workflow instance to <code>WAITING</code>.</li>
 <li>Axiom creates an inbox task (<code>WorkflowExecutionService.createHumanTaskForNode</code>) with:</li>
-<li>the task name (<code>actionType</code>) = the evaluated <code>title</code>, or the node's name when there is none</li>
-<li><code>humanContext.title</code> = the node's name, <code>humanContext.description</code> = the node's description (if
-     provided), and <code>humanContext.details</code> = the node's resolved inputs</li>
+<li>the task name (<code>actionType</code>) = the evaluated <code>title</code>, or the node's name when there is none
+     (truncated to 255 characters)</li>
+<li><code>humanContext.title</code> = the same title, <code>humanContext.description</code> = the node's description (if
+     provided), <code>humanContext.body</code> = the rendered body (if any), and <code>humanContext.details</code> = the node's
+     resolved inputs</li>
 <li><code>outputSchema</code> = the completion form derived from the node's outputs</li>
 <li><code>status</code> = <code>AwaitingInput</code></li>
 <li><code>traceId</code> = the run's trace; a <code>task</code> trace node with summary <code>Human task: &lt;title&gt;</code> is added to it</li>
@@ -1871,8 +1875,8 @@ marked <code>required</code>. Axiom also supports <strong>optional rich metadata
 <li>The Inbox page (global task list)</li>
 <li>The Subject detail page (subject-scoped task list)</li>
 </ul>
-<p>On completion, Axiom:</p>
 <p>Only a task with status <code>AwaitingInput</code> can be completed; any other task returns HTTP 404.</p>
+<p>On completion, Axiom:</p>
 <ol>
 <li><strong>Validates</strong> the submission against the task's <code>outputSchema</code> before completion — missing required
    fields or wrong-typed values are rejected with HTTP 400.</li>

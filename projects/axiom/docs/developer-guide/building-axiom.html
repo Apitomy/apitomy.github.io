@@ -1989,6 +1989,7 @@ backend code, run <code>mvn quarkus:dev</code> directly from the <code>app</code
    <code>ui-bundle/target/node-install/</code></li>
 <li><strong>Install dependencies</strong> — runs <code>npm install</code> in the <code>ui/</code> directory</li>
 <li><strong>Build UI</strong> — runs <code>npm run build</code>, producing optimized assets in <code>ui/dist/</code></li>
+<li><strong>Test UI</strong> — runs <code>npm test</code> (Vitest); a failing UI test fails the build</li>
 <li><strong>Package</strong> — copies <code>ui/dist/</code> to <code>target/classes/META-INF/resources/</code>, where
    Quarkus serves them as static files</li>
 </ol>
