@@ -724,6 +724,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#local-api-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local API Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mcp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2077,6 +2088,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#local-api-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local API Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mcp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2737,6 +2759,44 @@ worked examples and background on each area, see <a href="configuring-axiom.html
 <td><code>%test</code>: <code>off</code></td>
 <td><code>AXIOM_SECRETS_EXPIRY_CHECK_INTERVAL</code></td>
 <td>How often secret expirations are checked (first check 1 minute after startup).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="local-api-protection">Local API Protection</h2>
+<p>Axiom rejects requests with <code>403</code> to protect its unauthenticated API from malicious web pages in your
+browser (DNS rebinding and cross-site request forgery). See
+<a href="configuring-axiom.html#protection-against-malicious-web-pages">Protection Against Malicious Web Pages</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Default</th>
+<th>Env var</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>axiom.security.host-check.enabled</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td><code>AXIOM_SECURITY_HOST_CHECK_ENABLED</code></td>
+<td>Reject requests whose <code>Host</code> header is not <code>localhost</code>, <code>127.0.0.1</code>, <code>[::1]</code> or listed in <code>axiom.security.allowed-hosts</code>.</td>
+</tr>
+<tr>
+<td><code>axiom.security.allowed-hosts</code></td>
+<td>list</td>
+<td>empty</td>
+<td><code>AXIOM_SECURITY_ALLOWED_HOSTS</code></td>
+<td>Extra host names (comma-separated, no port) accepted in the <code>Host</code> header, e.g. <code>axiom.example.com</code>.</td>
+</tr>
+<tr>
+<td><code>axiom.security.allowed-origins</code></td>
+<td>list</td>
+<td>empty</td>
+<td><code>AXIOM_SECURITY_ALLOWED_ORIGINS</code></td>
+<td>Extra origins (comma-separated, e.g. <code>https://tools.example.com</code>) allowed to send state-changing requests.</td>
 </tr>
 </tbody>
 </table>

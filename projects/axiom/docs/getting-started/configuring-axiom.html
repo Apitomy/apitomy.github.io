@@ -584,6 +584,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#protection-against-malicious-web-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protection Against Malicious Web Pages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1938,6 +1955,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#protection-against-malicious-web-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protection Against Malicious Web Pages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2183,8 +2217,45 @@ the UI, without restarting the server. The UI setting takes precedence over
 <td><code>127.0.0.1</code> in the <code>prod</code> profile</td>
 <td>Address to listen on. Axiom has no authentication, so it accepts local connections only by default; set <code>0.0.0.0</code> to listen on all interfaces and protect access yourself</td>
 </tr>
+<tr>
+<td><code>axiom.security.host-check.enabled</code></td>
+<td><code>true</code></td>
+<td>Reject requests whose <code>Host</code> header is not a loopback name or listed in <code>axiom.security.allowed-hosts</code></td>
+</tr>
+<tr>
+<td><code>axiom.security.allowed-hosts</code></td>
+<td>empty</td>
+<td>Extra host names accepted in the <code>Host</code> header (comma-separated, no port)</td>
+</tr>
+<tr>
+<td><code>axiom.security.allowed-origins</code></td>
+<td>empty</td>
+<td>Extra origins allowed to send state-changing requests (comma-separated)</td>
+</tr>
 </tbody>
 </table>
+<h4 id="protection-against-malicious-web-pages">Protection Against Malicious Web Pages</h4>
+<p>Axiom has no authentication, so any web page open in your browser could try to call it on <code>localhost</code>.
+Axiom therefore rejects such requests with <code>403 Forbidden</code>:</p>
+<ul>
+<li><strong>Host check</strong> (against DNS rebinding): every request, including the UI and the event stream, must use
+  the host name <code>localhost</code>, <code>127.0.0.1</code> or <code>[::1]</code> (any port), or a host listed in
+  <code>axiom.security.allowed-hosts</code>.</li>
+<li><strong>Origin check</strong>: a <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> request that carries an <code>Origin</code> header must come
+  from the same host and port as the request, from a loopback host on any port, or from an origin listed in
+  <code>axiom.security.allowed-origins</code>.</li>
+<li><strong>Client header</strong>: a <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> request sent by a browser (it has an <code>Origin</code>
+  header, or a <code>Sec-Fetch-Site</code> header other than <code>none</code>) must carry a non-empty <code>X-Axiom-Client</code> header.
+  The Axiom UI sends <code>X-Axiom-Client: axiom-ui</code>. Axiom has no CORS configuration, so other web sites
+  cannot send this header.</li>
+</ul>
+<p>Clients outside a browser (scripts using <code>AXIOM_API_URL</code>, <code>curl</code>, the SDK, agents, webhooks) send no
+<code>Origin</code> header and are only subject to the Host check.</p>
+<p>If you listen on another interface (<code>quarkus.http.host=0.0.0.0</code>) and open Axiom by a name or address
+other than <code>localhost</code>, add that host name (and the name used by any reverse proxy) to
+<code>axiom.security.allowed-hosts</code>, for example <code>AXIOM_SECURITY_ALLOWED_HOSTS=axiom.lan,192.168.1.20</code>.
+Alternatively, set <code>axiom.security.host-check.enabled=false</code> to accept any host name; the Origin and
+client header checks stay active.</p>
 <h3 id="ai-agents">AI Agents</h3>
 <p>Axiom supports multiple pluggable AI agents (Claude Code, OpenCode, and GitHub Copilot
 CLI). Set the default agent used for tasks

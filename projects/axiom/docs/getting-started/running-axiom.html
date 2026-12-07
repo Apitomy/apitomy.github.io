@@ -2003,7 +2003,9 @@ yourself and run it with:</p>
 <p>Axiom has no authentication, so the release build only accepts connections from the same machine
 (<code>127.0.0.1</code>). To make it reachable from other machines, set the bind address, for example
 <code>java -Dquarkus.http.host=0.0.0.0 -jar apitomy-axiom-3.0.0.jar</code> (or <code>QUARKUS_HTTP_HOST=0.0.0.0</code>), and
-protect access yourself, for example behind an authenticating reverse proxy.</p>
+protect access yourself, for example behind an authenticating reverse proxy.
+Also add the host name you use to reach Axiom to <code>axiom.security.allowed-hosts</code> (see
+<a href="configuring-axiom.html#protection-against-malicious-web-pages">Protection Against Malicious Web Pages</a>).</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Upgrading from Axiom 2.x</p>
