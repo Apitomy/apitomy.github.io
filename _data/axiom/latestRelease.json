@@ -1,9 +1,9 @@
 {
-  "url": "https://api.github.com/repos/Apitomy/apitomy-axiom/releases/468205022",
-  "assets_url": "https://api.github.com/repos/Apitomy/apitomy-axiom/releases/468205022/assets",
-  "upload_url": "https://uploads.github.com/repos/Apitomy/apitomy-axiom/releases/468205022/assets{?name,label}",
-  "html_url": "https://github.com/Apitomy/apitomy-axiom/releases/tag/v3.1.0",
-  "id": 468205022,
+  "url": "https://api.github.com/repos/Apitomy/apitomy-axiom/releases/472489940",
+  "assets_url": "https://api.github.com/repos/Apitomy/apitomy-axiom/releases/472489940/assets",
+  "upload_url": "https://uploads.github.com/repos/Apitomy/apitomy-axiom/releases/472489940/assets{?name,label}",
+  "html_url": "https://github.com/Apitomy/apitomy-axiom/releases/tag/v3.1.1",
+  "id": 472489940,
   "author": {
     "login": "github-actions[bot]",
     "id": 41898282,
@@ -25,22 +25,22 @@
     "user_view_type": "public",
     "site_admin": false
   },
-  "node_id": "RE_kwDORIrTwc4b6D3e",
-  "tag_name": "v3.1.0",
+  "node_id": "RE_kwDORIrTwc4cKZ_U",
+  "tag_name": "v3.1.1",
   "target_commitish": "main",
-  "name": "3.1.0",
+  "name": "3.1.1",
   "draft": false,
   "immutable": false,
   "prerelease": false,
-  "created_at": "2026-12-03T18:57:11Z",
-  "updated_at": "2026-12-03T20:09:33Z",
-  "published_at": "2026-12-03T20:09:33Z",
+  "created_at": "2026-12-07T15:19:45Z",
+  "updated_at": "2026-12-07T16:54:02Z",
+  "published_at": "2026-12-07T16:54:02Z",
   "assets": [
     {
-      "url": "https://api.github.com/repos/Apitomy/apitomy-axiom/releases/assets/828580926",
-      "id": 828580926,
-      "node_id": "RA_kwDORIrTwc4xYyQ-",
-      "name": "apitomy-axiom-3.1.0.jar",
+      "url": "https://api.github.com/repos/Apitomy/apitomy-axiom/releases/assets/846125437",
+      "id": 846125437,
+      "node_id": "RA_kwDORIrTwc4ybtl9",
+      "name": "apitomy-axiom-3.1.1.jar",
       "label": "",
       "uploader": {
         "login": "github-actions[bot]",
@@ -65,16 +65,16 @@
       },
       "content_type": "application/java-archive",
       "state": "uploaded",
-      "size": 60380102,
-      "digest": "sha256:f278c39cefd9ca1fc79061d9463a47c7cbcc3b081fe3b4eb03b2aaad7b1f4d1d",
+      "size": 60391682,
+      "digest": "sha256:61e6c0afb419ee9adf7395541a76280d038fbc40e8d93caa6a3a4d6d59832526",
       "download_count": 0,
-      "created_at": "2026-12-03T18:57:19Z",
-      "updated_at": "2026-12-03T18:57:21Z",
-      "browser_download_url": "https://github.com/Apitomy/apitomy-axiom/releases/download/v3.1.0/apitomy-axiom-3.1.0.jar"
+      "created_at": "2026-12-07T15:19:54Z",
+      "updated_at": "2026-12-07T15:19:56Z",
+      "browser_download_url": "https://github.com/Apitomy/apitomy-axiom/releases/download/v3.1.1/apitomy-axiom-3.1.1.jar"
     }
   ],
-  "tarball_url": "https://api.github.com/repos/Apitomy/apitomy-axiom/tarball/v3.1.0",
-  "zipball_url": "https://api.github.com/repos/Apitomy/apitomy-axiom/zipball/v3.1.0",
-  "body": "## What's Changed\n* Update dependency node to v24.23.0 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/709\n* Fix workflow failures masked as 'Error invoking subclass method' by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/711\n* Update dependency mermaid to v12.4.1 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/712\n* Update Node.js to v26 by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/713\n* Update victory packages to v38 by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/717\n* Update jsdom to v31 by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/719\n* Update @testing-library/jest-dom to v8 by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/718\n* Update @xyflow/react to v13 and Apitomy Flow to v3.1.0 by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/716\n* Update actions/setup-node digest to 8fccf15 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/721\n* Add inbox filtering and an Inbox tab on the workflow run page by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/724\n* Update dependency io.quarkus.platform:quarkus-bom to v3.40.2 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/726\n* Only send assistant browser notifications when a session is blocked on the user by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/727\n* Update Quarkus to v4, Apitomy Flow to v4 and json-schema-validator to v3 by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/714\n* Update dependency vite to v8.4.1 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/723\n* Update dependency react-grid-layout to v2.4.0 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/720\n* Update dependency @vitejs/plugin-react to v6.3.1 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/725\n* Update dependency @testing-library/user-event to v14.6.14 by @renovate[bot] in https://github.com/Apitomy/apitomy-axiom/pull/722\n* Fix tool editing data loss, tool creation, and other release-testing findings by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/729\n* Cache Maven dependencies in CI workflows by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/731\n* Prepare next development version 3.1.0-SNAPSHOT by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/730\n\n\n**Full Changelog**: https://github.com/Apitomy/apitomy-axiom/compare/v3.0.8...v3.1.0",
-  "mentions_count": 2
+  "tarball_url": "https://api.github.com/repos/Apitomy/apitomy-axiom/tarball/v3.1.1",
+  "zipball_url": "https://api.github.com/repos/Apitomy/apitomy-axiom/zipball/v3.1.1",
+  "body": "## What's Changed\n* Record useful execution logs for failed tasks by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/733\n* Fix inbox table: move run link into its own Run column by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/732\n* Fix stale and incorrect documentation by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/734\n* Add documentation for missing topics by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/735\n* Stop the agent and release its lease when a task or run is cancelled by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/736\n* Enforce one lease per agent atomically by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/737\n* Fail tasks fast when no enabled agent matches the required capability by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/738\n* Export subscription routing by workflow name for portable packs by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/739\n* Respect secret expiry and fail on missing secrets in event source tokens by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/740\n* Honor body, labels and filterLabels in direct SDK subject calls by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/741\n* Fail run summaries when no agent of the summary engine exists by @EricWittmann in https://github.com/Apitomy/apitomy-axiom/pull/742\n\n\n**Full Changelog**: https://github.com/Apitomy/apitomy-axiom/compare/v3.1.0...v3.1.1",
+  "mentions_count": 1
 }
