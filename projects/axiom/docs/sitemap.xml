@@ -5,6 +5,10 @@
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/developer-guide/agent-pool-and-leasing.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
          <loc>https://www.apitomy.io/projects/axiom/docs/developer-guide/api-first-development.html</loc>
          <lastmod>2026-12-07</lastmod>
     </url>
@@ -62,6 +66,10 @@
     </url>
     <url>
          <loc>https://www.apitomy.io/projects/axiom/docs/developer-guide/workflow-input-contract.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/getting-started/configuration-reference.html</loc>
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
@@ -217,11 +225,27 @@
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/ai-run-summaries.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
          <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/concepts.html</loc>
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
          <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/dashboards.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/event-sources-and-subscriptions.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/expressions-and-sdk-reference.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/import-export.html</loc>
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
@@ -233,7 +257,15 @@
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/monitoring-and-metrics.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
          <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/navigating-the-ui.html</loc>
+         <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+         <loc>https://www.apitomy.io/projects/axiom/docs/user-guide/secrets.html</loc>
          <lastmod>2026-12-07</lastmod>
     </url>
     <url>
