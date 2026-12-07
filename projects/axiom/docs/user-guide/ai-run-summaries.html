@@ -2261,8 +2261,12 @@ that were already <code>pending</code> stay <code>pending</code> until summaries
 <td>Counted as a failed attempt, as above</td>
 </tr>
 <tr>
-<td>No agent of the summary engine is free in the pool, or leasing fails</td>
+<td>Agents of the summary engine exist but none is free, or leasing fails</td>
 <td>The summary goes back to <code>pending</code> without counting an attempt, and is retried on a later poll</td>
+</tr>
+<tr>
+<td>No enabled agent of the summary engine is configured</td>
+<td>The summary becomes <code>failed</code> immediately with <em>No enabled agent of type '<code>&lt;engine&gt;</code>' is configured to generate run summaries…</em>. Add an agent or change the summary engine, then click <strong>Retry</strong></td>
 </tr>
 <tr>
 <td>Axiom shuts down during generation</td>
