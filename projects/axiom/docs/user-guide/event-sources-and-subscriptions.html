@@ -2300,9 +2300,10 @@ below 10 seconds behave like 10 seconds.</p>
 <li><strong>Repositories.</strong> One <code>owner/repo</code> per line. A line not in that form is reported in the poll log
   (<code>Invalid repo format: ...</code>) and the other repositories are still polled. A source with no repositories
   logs <code>No repositories configured</code> and polls nothing.</li>
-<li><strong>Authentication.</strong> The token comes from the selected secret. With <strong>Default (auto-detect)</strong>, or if the
-  selected secret does not exist, Axiom uses the secret named <code>GH_TOKEN</code>, then <code>GITHUB_TOKEN</code>, then the
-  <code>GH_TOKEN</code> and <code>GITHUB_TOKEN</code> environment variables of the Axiom process.</li>
+<li><strong>Authentication.</strong> The token comes from the selected secret. With <strong>Default (auto-detect)</strong>, Axiom uses
+  the secret named <code>GH_TOKEN</code>, then <code>GITHUB_TOKEN</code>, then the <code>GH_TOKEN</code> and <code>GITHUB_TOKEN</code> environment
+  variables of the Axiom process. If the selected secret does not exist, or the secret found has expired,
+  the poll fails with <code>Invalid GitHub credentials</code> in the poll log; there is no fallback.</li>
 </ul>
 <p>Each poll reads the repository's recent activity from the GitHub events API. Events that are already in the
 stream are skipped, so a restart does not create duplicates.</p>
@@ -2314,9 +2315,10 @@ stream are skipped, so a restart does not create duplicates.</p>
   the address, or choose <strong>Secret</strong> and pick an existing secret that holds it (it is stored as
   <code>${secret:NAME}</code>; a secret that no longer exists is shown as <strong>NAME (does not exist)</strong>). The form cannot be
   saved while the field holds an invalid address.</li>
-<li><strong>Authentication Secret.</strong> The secret holding the Jira API token. With <strong>Default (auto-detect)</strong>, or if
-  the selected secret does not exist, Axiom uses the secret named <code>JIRA_API_TOKEN</code>, then the
-  <code>JIRA_API_TOKEN</code> environment variable.</li>
+<li><strong>Authentication Secret.</strong> The secret holding the Jira API token. With <strong>Default (auto-detect)</strong>, Axiom
+  uses the secret named <code>JIRA_API_TOKEN</code>, then the <code>JIRA_API_TOKEN</code> environment variable. If the selected
+  secret does not exist, or the secret found has expired, the poll fails with <code>Invalid Jira credentials</code> in
+  the poll log; there is no fallback.</li>
 </ul>
 <p>Older Jira sources that keep <code>email:api_token</code> in the authentication secret and have no <strong>Jira Email</strong>
 still work.</p>
