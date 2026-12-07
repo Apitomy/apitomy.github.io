@@ -2281,7 +2281,7 @@ selected items are omitted. A trimmed example:</p>
 </span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"New issues"</span><span class="p">,</span>
 </span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a><span class="w">      </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 </span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a><span class="w">      </span><span class="nt">"filterExpression"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span>
-</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="w">      </span><span class="nt">"routing"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"create-workflow"</span><span class="p">,</span><span class="w"> </span><span class="nt">"workflowDefinitionId"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="w">      </span><span class="nt">"routing"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"create-workflow"</span><span class="p">,</span><span class="w"> </span><span class="nt">"workflowDefinitionName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Triage new issue"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
 </span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a><span class="w">      </span><span class="nt">"processEventsFrom"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-01T00:00:00Z"</span>
 </span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a><span class="w">  </span><span class="p">],</span>
@@ -2385,8 +2385,10 @@ whole import is rolled back.</p>
 <p>Other import behavior:</p>
 <ul>
 <li>Every imported workflow definition is published, creating its first version.</li>
-<li>A subscription routing rule may use <code>workflowDefinitionName</code> instead of <code>workflowDefinitionId</code>; the name is
-  resolved to the target instance's ID during import.</li>
+<li>Export writes subscription routing rules with <code>workflowDefinitionName</code>, so packs are portable between
+  instances. The name is resolved to the target instance's ID during import. A rule must set either the
+  name or the ID, not both. Older packs that use only <code>workflowDefinitionId</code> still import, but the ID must
+  exist on the target instance.</li>
 <li>A new subscription with no <code>processEventsFrom</code> processes events from the time of import.</li>
 <li>A dashboard with <code>isDefault: true</code> becomes the default only if no other dashboard is already the default.</li>
 <li>A session template with no <code>templateId</code> gets a generated one.</li>
@@ -2444,10 +2446,9 @@ ignored. The response is the pack JSON with a <code>Content-Disposition: attachm
 </span></code></pre></div>
 <h2 id="limitations">Limitations</h2>
 <ul>
-<li><strong>Subscriptions are not portable between instances as exported.</strong> Export writes routing rules with the
-  source instance's numeric <code>workflowDefinitionId</code>. On another instance that ID usually does not exist (the
-  import fails with <code>UNKNOWN_WORKFLOW_DEFINITION</code>) or points at a different workflow. Before importing
-  elsewhere, edit the pack to replace <code>workflowDefinitionId</code> with <code>workflowDefinitionName</code>.</li>
+<li><strong>Older packs that route by <code>workflowDefinitionId</code> are not portable.</strong> On another instance that ID usually
+  does not exist (the import fails with <code>UNKNOWN_WORKFLOW_DEFINITION</code>) or points at a different workflow.
+  Re-export them, or replace <code>workflowDefinitionId</code> with <code>workflowDefinitionName</code>.</li>
 <li><strong>Subscriptions keep their <code>processEventsFrom</code> timestamp</strong>, so an imported subscription may process events
   from that point in time on the target instance.</li>
 <li>Event sources keep their <code>enabled</code> flag, so an enabled source starts polling on the target instance once
