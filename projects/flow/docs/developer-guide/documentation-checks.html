@@ -682,6 +682,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../user-guide/python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../user-guide/node-executors.html" class="md-nav__link">
         
   
@@ -1082,6 +1110,34 @@
   
   
     <li class="md-nav__item">
+      <a href="conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="indexed-architecture.html" class="md-nav__link">
         
   
@@ -1351,18 +1407,18 @@
 <p>Examples below reuse checked-in tests/fixtures rather than copied pseudo-programs. Run commands from the
 repository root unless the block explicitly changes directory. Runner output is the authority for counts.</p>
 <h2 id="java-examples">Java examples</h2>
-<p><code>engine/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java</code> exercises partial PENDING output,
+<p><code>engine-java/src/test/java/io/apitomy/flow/engine/AsyncActionNodeTest.java</code> exercises partial PENDING output,
 completion by node ID, required declared output names, aliases, recovery, and parked-sibling preservation.
-Its workflow builders live in that class and <code>engine/src/test/java/io/apitomy/flow/TestWorkflows.java</code>.</p>
+Its workflow builders live in that class and <code>engine-java/src/test/java/io/apitomy/flow/TestWorkflows.java</code>.</p>
 <p><code>ConformanceTest</code> consumes <code>conformance/routing.json</code>, including parallel resumes with a JSON round trip
 before each completion. <code>ParallelTopologyTest</code> covers conditional choices inside structured regions.
 <code>WorkflowEngineStructuredErrorTest</code> demonstrates the structured/legacy handler boundary.
 <code>JsonOwnershipTest</code> and <code>NodeConfigTest</code> exercise snapshot isolation and typed Java configuration.</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>engine
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>engine-java
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mvn<span class="w"> </span>-Dtest<span class="o">=</span>AsyncActionNodeTest,ConformanceTest,ParallelTopologyTest,WorkflowEngineStructuredErrorTest,JsonOwnershipTest,NodeConfigTest<span class="w"> </span><span class="nb">test</span>
 </span></code></pre></div>
 <p>For a full start-to-finish application-style example, read
-<code>engine/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java</code>.</p>
+<code>engine-java/src/test/java/io/apitomy/flow/engine/LoanApprovalEndToEndTest.java</code>.</p>
 <h2 id="shared-json-and-typescript-examples">Shared JSON and TypeScript examples</h2>
 <p>The <a href="https://github.com/Apitomy/apitomy-flow/tree/main/conformance"><code>conformance</code> corpus</a> is read by Java
 and TypeScript, including expression classification, routing, mappings, budgets, topology, and wire schema.

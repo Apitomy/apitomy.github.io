@@ -1,0 +1,2814 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight visual workflow engine for long-running project lifecycles">
+      
+      
+        <meta name="author" content="Apitomy">
+      
+      
+        <link rel="canonical" href="https://www.apitomy.io/projects/flow/docs/superpowers/plans/2026-12-14-python-engine-tck.html">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Python Flow Engine and Shared TCK Implementation Plan - Apitomy Flow</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../theme/css/project-colors.css">
+    
+      <link rel="stylesheet" href="../../theme/css/apitomy-base.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#python-flow-engine-and-shared-tck-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+<div class="apitomy-masthead">
+    <div class="apitomy-masthead-inner">
+        <a href="https://www.apitomy.io/" class="apitomy-masthead-logo">Apitomy</a>
+        <nav class="apitomy-masthead-nav">
+            <a href="https://www.apitomy.io/#projects">Projects</a>
+            <a href="https://www.apitomy.io/blog/">Blog</a>
+            <a href="https://github.com/Apitomy" class="apitomy-masthead-github" aria-label="GitHub">
+                <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+        </nav>
+    </div>
+</div>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="Apitomy Flow" class="md-header__button md-logo" aria-label="Apitomy Flow" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Apitomy Flow
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Python Flow Engine and Shared TCK Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Apitomy/apitomy-flow" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Apitomy/apitomy-flow
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation.html" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user-guide/current-contracts.html" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer-guide/building.html" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Apitomy Flow" class="md-nav__button md-logo" aria-label="Apitomy Flow" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Apitomy Flow
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Apitomy/apitomy-flow" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Apitomy/apitomy-flow
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quick-start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/current-contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Current Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/workflow-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/typed-configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typed Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/engine-usage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/node-executors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Executors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/event-correlation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Event Correlation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/error-handling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/validation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/visual-editor.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual Editor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/workflow-viewer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Viewer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/workflow-diff.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Diff Viewer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/ai-assisted-editing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-assisted editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/parallel-fork-join.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel Fork/Join
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/building.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/engine-errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/indexed-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexed Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/documentation-checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/contributing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0-how-a-fresh-agent-should-use-this-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. How a fresh agent should use this plan
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0. How a fresh agent should use this plan">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#completion-report-required-for-every-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Completion report required for every task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#command-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command conventions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dependency-graph-and-review-milestones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependency graph and review milestones
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#multi-agent-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-agent ownership
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-file-and-interface-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. File and interface map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-01-freeze-the-tck-contract-and-inventory-current-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 01: Freeze the TCK contract and inventory current tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-02-implement-the-independent-runner-assertions-and-adapter-process-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 02: Implement the independent runner, assertions, and adapter process boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-03-add-the-java-test-adapter-without-changing-production-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 03: Add the Java test adapter without changing production semantics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-04-add-the-browser-simulation-adapter-and-native-protocol-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 04: Add the browser-simulation adapter and native protocol tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-05-migrate-existing-conformance-fixtures-without-weakening-assertions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 05: Migrate existing conformance fixtures without weakening assertions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-06-characterize-full-runtime-behavior-as-shared-scripted-host-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 06: Characterize full runtime behavior as shared scripted-host cases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-07-implement-python-models-ownership-temporal-values-and-codecs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 07: Implement Python models, ownership, temporal values, and codecs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-08-implement-browser-compatible-expressions-and-text-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 08: Implement browser-compatible expressions and text templates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-09-implement-graph-indexes-parallel-analysis-and-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 09: Implement graph indexes, parallel analysis, and validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-10-implement-spi-value-resolution-structured-errors-and-recovery-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 10: Implement SPI, value resolution, structured errors, and recovery policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-11-implement-linear-lifecycle-pending-actions-and-immutable-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 11: Implement linear lifecycle, pending actions, and immutable history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-12-complete-structured-forkjoin-and-shared-budget-accounting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 12: Complete structured fork/join and shared budget accounting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-13-complete-recovery-sequencing-retries-and-listener-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 13: Complete recovery sequencing, retries, and listener guarantees
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-14-implement-parked-node-introspection-and-human-task-presentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 14: Implement parked-node introspection and human-task presentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-15-implement-event-correlation-lookback-and-timeout-advancement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 15: Implement event correlation, lookback, and timeout advancement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-16-complete-the-python-tck-adapter-and-verify-all-runtime-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 16: Complete the Python TCK adapter and verify all runtime profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-17-add-optional-content-revision-and-change-set-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 17: Add optional content-revision and change-set tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-18-prove-wire-interchange-snapshot-isolation-and-host-boundary-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 18: Prove wire interchange, snapshot isolation, and host-boundary behavior
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-19-complete-migration-accounting-and-strengthen-shared-regression-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 19: Complete migration accounting and strengthen shared regression coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-20-integrate-ci-distribution-testing-documentation-and-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 20: Integrate CI, distribution testing, documentation, and release gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-final-verification-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Final verification matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-definition-of-done" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Definition of done
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-copyable-handoff-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Copyable handoff prompt
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="python-flow-engine-and-shared-tck-implementation-plan">Python Flow Engine and Shared TCK Implementation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or
+superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax.
+This document is the handoff for a fresh Opus 5.5 agent or coordinated agents; read the linked design first.</p>
+</blockquote>
+<p><strong>Goal:</strong> Deliver a native Python Flow engine and a shared, independently asserted compatibility corpus for
+Java, Python, and browser simulation, with explicit capability profiles and audited test migration.</p>
+<p><strong>Architecture:</strong> The Python runtime follows Java's stateless synchronous execution model and the browser's
+initial EL dialect. A standalone Python TCK runner sends JSON Lines programs to thin native test adapters;
+expected results and comparison logic are shared. Runtime-only semantics are shared between Java/Python,
+while browser-compatible semantics run in all three without simulating missing production capabilities.</p>
+<p><strong>Tech Stack:</strong> Python 3.12+, uv, pytest, mypy, ruff, standard-library runtime; existing Java/Maven/JUnit;
+existing TypeScript/Vitest/browser simulator; JSON Schema; optional Python <code>rfc8785</code> document-tools extra.</p>
+<p><strong>Spec:</strong> <a href="../specs/2026-12-14-python-engine-tck-design.html">Python engine and TCK design</a>.</p>
+<p><strong>Migration checklist:</strong> <a href="2026-12-14-python-engine-tck-migration.html">test migration matrix</a>.</p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>Python minimum version: 3.12.</li>
+<li>Python CI versions: 3.12 and 3.14.</li>
+<li>Python distribution name: <code>apitomy-flow</code>; import package: <code>apitomy_flow</code>.</li>
+<li>Python project directory: <code>python/</code>; independent TCK tooling directory: <code>tools/tck/</code>.</li>
+<li>Python runtime core has no third-party dependencies.</li>
+<li>Optional Python extra <code>document-tools</code> supplies RFC 8785 canonicalization through <code>rfc8785</code>.</li>
+<li>Python development uses <code>uv</code>, <code>pytest</code>, <code>ruff</code>, <code>mypy</code>, and <code>build</code>; commit project lockfiles.</li>
+<li>TCK tooling uses Python 3.12+, <code>pytest</code>, and <code>jsonschema</code>; it never imports the Python engine.</li>
+<li>Keep Java's current source compatibility, dependency management, and public API contracts.</li>
+<li>Keep browser simulation's public API and existing Step/Run behavior.</li>
+<li>JSON field names and enum wire values retain the current camelCase/lowercase-hyphenated spellings.</li>
+<li>Python public methods use snake_case; classes use PascalCase; local variables use camelCase.</li>
+<li>Public Python APIs have docstrings and explicit type annotations; indentation is four spaces.</li>
+<li>Markdown prose wraps at 110 characters; tables and structured code examples may exceed that width.</li>
+<li>Catch host <code>Exception</code>, not Python <code>BaseException</code>; do not swallow process interruption or exit.</li>
+<li>No runtime dependency on Java, Node, a service, or generated Java/Python source translations.</li>
+<li>No real sleeps or timing-sensitive assertions in semantic compatibility tests.</li>
+<li>Do not commit, push, publish, or create PRs unless the executing user's instructions authorize them.</li>
+</ul>
+<hr />
+<h2 id="0-how-a-fresh-agent-should-use-this-plan">0. How a fresh agent should use this plan</h2>
+<ol>
+<li>Read the design and migration matrix completely. This plan is implementation work, not a request to
+   reopen basic architecture decisions. Escalate genuine contradictions with a minimal reproducer.</li>
+<li>Read root <code>CLAUDE.md</code> and any newer <code>AGENTS.md</code> files. Inspect <code>git status --short</code> before touching files.</li>
+<li>Compare HEAD with baseline <code>249d646e95cc9b75debbcdabcb03f895c9482537</code>. Reconcile newly added APIs/tests
+   into the inventory; do not reset the checkout to the baseline or overwrite other contributors' work.</li>
+<li>Use the dependency graph below. A partially implemented engine is not a released deliverable.</li>
+<li>Each task follows red→green→review: add meaningful failing cases, run them, implement the boundary,
+   rerun relevant suites/type checks, and record exact evidence. Split a task into small local cycles rather
+   than writing its entire implementation before testing.</li>
+<li>Before removing any existing semantic assertion, point to a passing TCK replacement and update the
+   migration inventory. Keep language-specific tests when they test something the TCK cannot observe.</li>
+<li>Do not silently adjust expected fixtures based on the Python implementation. Java/browser observations
+   characterize current behavior; reviewed requirements establish intended behavior.</li>
+<li>If commits are authorized, create one focused commit per reviewed task, staging only its intended files.
+   Suggested commit subjects appear at the task boundaries. Otherwise leave reviewed changes uncommitted.</li>
+</ol>
+<h3 id="completion-report-required-for-every-task">Completion report required for every task</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Task ID and title:
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Files changed:
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Behavior/capabilities delivered:
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>New shared case IDs and migration-map entries:
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Native tests retained and why:
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Commands run and actual pass/fail results:
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Unexpected differences and their deviation IDs:
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Remaining dependency blockers:
+</span></code></pre></div>
+<h3 id="command-conventions">Command conventions</h3>
+<p>Commands below run at the repository root unless a working directory is explicitly given. Use the shell
+tool's working-directory argument rather than concatenated <code>cd</code> commands. <code>uv run --project tools/tck</code>
+and <code>uv run --project python</code> resolve separate project environments. Lockfiles are created during setup;
+use <code>--locked</code> after creation and in CI. Existing UI commands always run from <code>ui/</code>.</p>
+<p>All modules under <code>flow_tck</code> and <code>apitomy_flow</code> below are planned files, not existing commands today.</p>
+<h3 id="dependency-graph-and-review-milestones">Dependency graph and review milestones</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>01 contract/inventory
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> ├─02 runner/assertions/protocol ─03 Java adapter
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> │                            └─04 browser adapter
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> │                 03+04 ─05 existing-fixture migration ─06 runtime characterization
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a> └─07 Python models/codecs/time ─08 expressions/templates
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                            └─09 topology/validation
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>                    07+08 ─10 SPI/values/recovery policy
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>               09+10 ─11 linear runtime ─12 parallel driver
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>                                12 ─13 recovery/listeners
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                         11+08 ─14 introspection/presentation
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>                       12+14 ─15 events/timeouts
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>            02+11 ─16 Python adapter; complete after 12–15
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                  07+05 ─17 document tools
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>             06+13+15+16 ─18 cross-runtime resume and ownership
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>       05+06+16+17+18 ─19 migration audit and stress cases
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                    19 ─20 CI, packaging, docs, release gates
+</span></code></pre></div>
+<ul>
+<li><strong>M1:</strong> Tasks 01–06: TCK proves current Java/browser behavior; no Python runtime needed.</li>
+<li><strong>M2:</strong> Tasks 07–12 and initial 16: Python runs validated linear/parallel workflows.</li>
+<li><strong>M3:</strong> Tasks 13–18: full Python runtime, document tools, and portable cross-runtime resume.</li>
+<li><strong>M4:</strong> Tasks 19–20: coverage accounting, installed artifacts, all CI gates, ready for release.</li>
+</ul>
+<h3 id="multi-agent-ownership">Multi-agent ownership</h3>
+<p>The user may assign multiple agents. Do not have agents independently redesign profiles or the transport.
+One coordinator owns shared contract changes, integration, and final acceptance.</p>
+<table>
+<thead>
+<tr>
+<th>Work lane</th>
+<th>Tasks</th>
+<th>Exclusive ownership while active</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCK coordinator</td>
+<td>01, 02, 05, 19</td>
+<td><code>conformance/tck/</code>, <code>tools/tck/</code>, migration inventory</td>
+</tr>
+<tr>
+<td>Java adapter</td>
+<td>03, Java half of 06/18</td>
+<td><code>engine/src/test/java/io/apitomy/flow/tck/</code>, test launcher</td>
+</tr>
+<tr>
+<td>Browser adapter</td>
+<td>04, browser characterization</td>
+<td><code>ui/tck/</code>, narrowly scoped UI test support</td>
+</tr>
+<tr>
+<td>Python foundation</td>
+<td>07–09</td>
+<td>model/config/codecs/time/expressions/validation/topology</td>
+</tr>
+<tr>
+<td>Python runtime</td>
+<td>10–15</td>
+<td>SPI/values/recovery/driver/engine/info/events</td>
+</tr>
+<tr>
+<td>Python integration</td>
+<td>16–18</td>
+<td>Python adapter, document tools, interchange tests</td>
+</tr>
+<tr>
+<td>Integration owner</td>
+<td>20</td>
+<td>root CI/build/docs and release packaging</td>
+</tr>
+</tbody>
+</table>
+<p>After 01–02, Java/browser adapters and Python foundation can proceed independently. After 07, expressions
+and graph analysis can proceed independently if interfaces are frozen. Runtime changes to <code>engine.py</code>
+and <code>driver.py</code> are sequential. Agents propose fixture additions to the corpus owner or reserve specific
+case files before editing. Separate worktrees are useful when explicitly authorized; no forced merge/reset.</p>
+<h2 id="1-file-and-interface-map">1. File and interface map</h2>
+<p>The design contains the complete Python module map. Additional files introduced by this plan:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>tools/tck/
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    pyproject.toml
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    uv.lock
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    src/flow_tck/__init__.py
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    src/flow_tck/__main__.py
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    src/flow_tck/corpus.py
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    src/flow_tck/assertions.py
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    src/flow_tck/protocol.py
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    src/flow_tck/process.py
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    src/flow_tck/runner.py
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    src/flow_tck/report.py
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    src/flow_tck/inventory.py
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    src/flow_tck/legacy.py
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    src/flow_tck/interchange.py
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    tests/test_corpus.py
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    tests/test_assertions.py
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    tests/test_protocol.py
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    tests/test_process.py
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    tests/test_inventory.py
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    tests/test_interchange.py
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    tests/fake_adapter.py
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    adapters.local.json.example
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>engine/src/test/java/io/apitomy/flow/tck/
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    TckAdapterMain.java
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    TckProtocol.java
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    TckSession.java
+</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    ScriptedHost.java
+</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    Observations.java
+</span><span id="__span-2-29"><a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    TckAdapterTest.java
+</span><span id="__span-2-30"><a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>engine/tck-adapter.sh
+</span><span id="__span-2-31"><a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>ui/tck/
+</span><span id="__span-2-32"><a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>    adapter.ts
+</span><span id="__span-2-33"><a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>    protocol.ts
+</span><span id="__span-2-34"><a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>    observations.ts
+</span><span id="__span-2-35"><a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>    adapter.test.ts
+</span><span id="__span-2-36"><a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>    protocol.test.ts
+</span><span id="__span-2-37"><a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>ui/tsconfig.tck.json
+</span><span id="__span-2-38"><a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>ui/vite.tck.config.ts
+</span><span id="__span-2-39"><a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>python/tests/
+</span><span id="__span-2-40"><a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>    test_models.py
+</span><span id="__span-2-41"><a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>    test_serialization.py
+</span><span id="__span-2-42"><a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>    test_temporal.py
+</span><span id="__span-2-43"><a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>    test_snapshots.py
+</span><span id="__span-2-44"><a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>    test_expressions.py
+</span><span id="__span-2-45"><a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>    test_templates.py
+</span><span id="__span-2-46"><a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>    test_topology.py
+</span><span id="__span-2-47"><a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>    test_validation.py
+</span><span id="__span-2-48"><a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>    test_spi.py
+</span><span id="__span-2-49"><a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>    test_values.py
+</span><span id="__span-2-50"><a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>    test_recovery_policy.py
+</span><span id="__span-2-51"><a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>    test_engine_linear.py
+</span><span id="__span-2-52"><a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>    test_engine_parallel.py
+</span><span id="__span-2-53"><a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>    test_engine_recovery.py
+</span><span id="__span-2-54"><a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>    test_info.py
+</span><span id="__span-2-55"><a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>    test_events.py
+</span><span id="__span-2-56"><a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>    test_tck_adapter.py
+</span><span id="__span-2-57"><a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>    test_document_tools.py
+</span><span id="__span-2-58"><a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>    test_installed_package.py
+</span><span id="__span-2-59"><a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>python/tck_adapter/
+</span><span id="__span-2-60"><a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>    __init__.py
+</span><span id="__span-2-61"><a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>    __main__.py
+</span><span id="__span-2-62"><a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>    protocol.py
+</span><span id="__span-2-63"><a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>    session.py
+</span><span id="__span-2-64"><a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>    host.py
+</span><span id="__span-2-65"><a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>    observations.py
+</span></code></pre></div>
+<p><code>python/tck_adapter/</code> is test-only and excluded from the distribution. <code>flow_tck</code> must not import it;
+communication is through its process. Use a launcher with Python working directory <code>python/</code>.
+<code>tools/tck</code> owns JSON Schema validation; native adapters validate protocol discriminators/types themselves
+and never trust malformed input to become a workflow test.</p>
+<h2 id="task-01-freeze-the-tck-contract-and-inventory-current-tests">Task 01: Freeze the TCK contract and inventory current tests</h2>
+<p><strong>Depends on:</strong> none. <strong>Deliverable:</strong> validated corpus contract and a complete source-test inventory.</p>
+<p><strong>Files:</strong>
+- Create <code>conformance/tck/v1/{README.md,case.schema.json,protocol.schema.json,manifest.json}</code>.
+- Create <code>conformance/tck/v1/{profiles.json,deviations.json,migration-map.json}</code>.
+- Create <code>tools/tck/pyproject.toml</code>, <code>src/flow_tck/{__init__.py,corpus.py,inventory.py}</code>.
+- Create <code>tools/tck/tests/{test_corpus.py,test_inventory.py}</code> and <code>tools/tck/uv.lock</code>.
+- Read every source listed in the migration matrix before assigning its disposition.</p>
+<p><strong>Interfaces:</strong>
+- <code>load_corpus(root: Path) -&gt; Corpus</code>; <code>Corpus.cases</code>, <code>.profiles</code>, <code>.deviations</code>, <code>.digest</code>.
+- <code>inventory_sources(root: Path) -&gt; list[SourceTest]</code>; <code>SourceTest</code> includes file, symbol/title, category.
+- <code>validate_inventory(corpus: Corpus, sources: list[SourceTest]) -&gt; list[InventoryProblem]</code>.
+- Corpus hash covers manifest, referenced cases, schemas, profiles, and deviations using deterministic bytes.</p>
+<ul>
+<li>[ ] Create the standalone tooling project with Python <code>&gt;=3.12</code>, Hatchling build backend, pytest and
+  jsonschema dependencies, and <code>flow-tck = "flow_tck.__main__:main"</code> as its eventual CLI entry point.</li>
+<li>[ ] Write failing schema tests for duplicate case/command IDs, unknown capabilities, unknown deviation
+  IDs, missing expectation for an applicable profile, unknown commands, and unlisted case files.</li>
+<li>[ ] Define the case envelope precisely; use this complete starter case as a schema acceptance test:</li>
+</ul>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expression.common.numeric-string-addition"</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">"requires"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"expression-common-v1"</span><span class="p">],</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">"program"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evaluate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expression"</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">        </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"context.amount + 2"</span><span class="p">,</span><span class="w"> </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"40"</span><span class="p">}</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">}],</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">"assertions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">        </span><span class="p">{</span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evaluate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/classification"</span><span class="p">,</span><span class="w"> </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"equals"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"supported"</span><span class="p">},</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">        </span><span class="p">{</span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evaluate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/value"</span><span class="p">,</span><span class="w"> </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"equals"</span><span class="p">,</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">         </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"json"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">}},</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">        </span><span class="p">{</span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evaluate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/condition"</span><span class="p">,</span><span class="w"> </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"equals"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="p">]</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="p">}</span>
+</span></code></pre></div>
+<ul>
+<li>[ ] Define schema objects with <code>additionalProperties: false</code> at protocol/case-control boundaries.
+  Workflow/config/context JSON remains open according to its own schema; do not close host extensions.</li>
+<li>[ ] Add optional <code>variants</code>, each with <code>profiles</code>, <code>deviationId</code>, and <code>assertions</code>. Base assertions always
+  apply; variants add assertions. Reject overlapping assertions on the same command/path unless identical.
+  Profile-specific alternative outcomes therefore live entirely in variants, not conflicting base entries.</li>
+<li>[ ] Define program fields: <code>workflow</code> and <code>context</code> for start/validate; <code>source</code> for expressions/templates;
+  <code>nodeId</code>, <code>result</code>, <code>event</code>, <code>kind</code>, <code>executionMode</code>, <code>document</code>, <code>changeSet</code> for relevant commands only.
+  Define <code>host</code> once per case, using the design's closed scripted-host vocabulary.</li>
+<li>[ ] Seed deviations for wait semantics, start defaults, unsupported EL, duration grammar, unknown
+  top-level fields, and browser history/diagnostic differences confirmed by tests. Cite exact sources.</li>
+<li>[ ] Inventory Java <code>@Test</code>/parameterized methods and Vitest <code>it</code>/<code>test</code> titles. Dynamic tests need an
+  explicit family record plus fixture IDs, not a regex claim that all generated tests were enumerated.</li>
+<li>[ ] Create source records in <code>migration-map.json</code> with <code>sourceId</code>, <code>sourceFile</code>, <code>sourceSymbol</code>,
+  <code>behaviorIds</code>, <code>caseIds</code>, and <code>disposition</code> (<code>shared</code>, <code>native</code>, or temporary <code>pending</code>). Include a reason
+  for native dispositions. <code>pending</code> is allowed during migration and forbidden at final acceptance.</li>
+<li>[ ] Run the two new tooling test files:</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>tools/tck<span class="w"> </span>pytest<span class="w"> </span>tools/tck/tests/test_corpus.py<span class="w"> </span>tools/tck/tests/test_inventory.py
+</span></code></pre></div>
+<p>Review the initial inventory manually against the matrix; schema validation alone cannot judge eligibility.</p>
+<p><strong>Gate:</strong> schema rejects misspelled/unused control fields; every existing semantic test family is inventoried.
+Suggested commit: <code>test: define versioned cross-runtime conformance contract</code>.</p>
+<h2 id="task-02-implement-the-independent-runner-assertions-and-adapter-process-boundary">Task 02: Implement the independent runner, assertions, and adapter process boundary</h2>
+<p><strong>Depends on:</strong> 01. <strong>Deliverable:</strong> runner verified against deliberately correct and broken fake adapters.</p>
+<p><strong>Files:</strong>
+- Create <code>tools/tck/src/flow_tck/{__main__,assertions,protocol,process,runner,report}.py</code>.
+- Create <code>tools/tck/tests/{test_assertions,test_protocol,test_process}.py</code>, <code>tests/fake_adapter.py</code>.
+- Create <code>conformance/tck/v1/harness-cases/{assertions,protocol}.json</code>.
+- Create <code>tools/tck/adapters.local.json.example</code>; update <code>tools/tck/pyproject.toml</code>.</p>
+<p><strong>Interfaces:</strong>
+- <code>assert_observation(actual: object, assertion: Assertion) -&gt; None</code> raises <code>AssertionMismatch</code>.
+- <code>AdapterProcess(command: Sequence[str], cwd: Path, timeout: float)</code> supports <code>request(dict) -&gt; dict</code>.
+- <code>run_cases(corpus: Corpus, adapters: Sequence[AdapterConfig], case_filter: str | None) -&gt; RunReport</code>.
+- CLI: <code>validate</code>, <code>inventory</code>, <code>run</code>, <code>compare</code>, and later <code>interchange</code> subcommands.</p>
+<p><code>Assertion</code> is a frozen dataclass defined in <code>assertions.py</code> with fields <code>path: str</code>, <code>op: str</code>, and
+<code>value: object = None</code>. Corpus assertions additionally carry <code>at</code> to select the command observation;
+the runner removes <code>at</code> when constructing the comparator's <code>Assertion</code>. <code>AssertionMismatch</code> subclasses
+<code>AssertionError</code> and includes the failing pointer and typed expected/actual values.</p>
+<ul>
+<li>[ ] Add the central comparator tests before its implementation:</li>
+</ul>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_boolean_is_not_a_number</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="n">AssertionMismatch</span><span class="p">):</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        <span class="n">assert_observation</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">Assertion</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">"equals"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_null_is_not_absent</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="n">AssertionMismatch</span><span class="p">):</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">assert_observation</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="kc">None</span><span class="p">},</span> <span class="n">Assertion</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"/x"</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">"absent"</span><span class="p">))</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_numeric_wire_representation_is_not_semantic</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="n">assert_observation</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">Assertion</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"/x"</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="s2">"equals"</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</span></code></pre></div>
+<ul>
+<li>[ ] Implement RFC 6901 pointer escaping (<code>~0</code>, <code>~1</code>), root pointer, arrays, missing sentinel, and all six
+  assertion operators. Type-check numbers before boolean subclasses; recursively compare finite numbers.
+  Do not use Python dictionary equality as the whole JSON comparator.</li>
+<li>[ ] Add fake-adapter modes for invalid JSON, extra stdout, wrong requestId, duplicate response, exit,
+  timeout, oversized response, missing capability, unknown observation ID, and an intentionally wrong result.</li>
+<li>[ ] Implement subprocess lifecycle, one response per request, concurrent stderr draining, bounded output,
+  cleanup on exceptions, and per-request timeout. Test two sequential cases in one process for isolation.</li>
+<li>[ ] Request format:</li>
+</ul>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="nt">"protocolVersion"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">"requestId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expression.common.numeric-string-addition"</span><span class="p">,</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">"operation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"execute"</span><span class="p">,</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="nt">"caseId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expression.common.numeric-string-addition"</span><span class="p">,</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="nt">"program"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e"</span><span class="p">,</span><span class="w"> </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"expression"</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"42"</span><span class="p">,</span><span class="w"> </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{}}],</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="nt">"host"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">}</span>
+</span></code></pre></div>
+<ul>
+<li>[ ] Strip <code>assertions</code>, <code>variants</code>, and migration metadata before sending requests. Adapters receive only
+  inputs and host scripts. Verify stripping with a fake adapter that rejects any expectation fields.</li>
+<li>[ ] Implement selection from centrally configured profiles; unsupported cases are explicit <code>notApplicable</code>
+  report entries, while unsupported-expression negative tests execute normally.</li>
+<li>[ ] Use <code>java-runtime-v1</code>, <code>python-runtime-v1</code>, and <code>browser-simulation-v1</code> as profile IDs. A successful
+  execute response has <code>protocolVersion</code>, <code>requestId</code>, and <code>observations</code>, an array of objects each keyed
+  by <code>commandId</code>. A protocol failure instead has <code>protocolError</code> with <code>code</code> and <code>message</code>. Describe returns
+  <code>implementation</code>, <code>revision</code>, <code>profile</code>, and <code>capabilities</code>. Validate every response against its variant.</li>
+<li>[ ] Reports include implementation revision, corpus digest, profile, every case ID/status, failed pointer,
+  expected/actual values, deviation IDs, not-applicable reasons, and category totals. JUnit XML includes one
+  test case per applicable case; JSON retains all observations for cross-adapter comparison.</li>
+<li>[ ] Implement CLI flags <code>--adapter</code>, <code>--case</code> (glob), <code>--report-dir</code>, <code>--adapter-config</code>, <code>--timeout</code>,
+  <code>--strict</code>. <code>--strict</code> rejects pending inventory and required unsupported capabilities at release time.
+  <code>validate</code> accepts <code>--root</code>; default root is discovered from the package location, not caller cwd.</li>
+<li>[ ] Define adapter config as JSON objects with <code>id</code>, <code>profile</code>, <code>command</code> string array, and <code>cwd</code>.
+  Resolve cwd relative to repo root; do not run arbitrary fixture-provided shell commands.
+  Default config path is <code>.tck/adapters.json</code>; create the local file from the tracked example after builds.
+  CI writes it from a checked-in template with explicit executable paths. Missing config is a clear error.</li>
+<li>[ ] Run <code>uv run --project tools/tck pytest tools/tck/tests</code> and confirm an injected wrong result makes
+  <code>flow_tck run</code> exit nonzero. A runner that reports green for zero applicable cases must fail its own tests.</li>
+</ul>
+<p><strong>Gate:</strong> errors in transport, coverage, or comparison cannot become passing/skipped cases.
+Suggested commit: <code>test: add independent TCK runner and adapter protocol</code>.</p>
+<h2 id="task-03-add-the-java-test-adapter-without-changing-production-semantics">Task 03: Add the Java test adapter without changing production semantics</h2>
+<p><strong>Depends on:</strong> 02. <strong>Deliverable:</strong> actual Java API observations over the protocol.</p>
+<p><strong>Files:</strong>
+- Create all six Java TCK files in the file map and <code>engine/tck-adapter.sh</code>.
+- Modify <code>engine/pom.xml</code> only for test-adapter classpath/build support if needed.
+- Create <code>engine/src/test/java/io/apitomy/flow/tck/ScriptedHostTest.java</code>.</p>
+<p><strong>Interfaces:</strong>
+- <code>TckAdapterMain.main(String[] args)</code> reads/writes protocol lines.
+- <code>TckSession.execute(JsonNode request) -&gt; ObjectNode</code> creates a fresh session.
+- <code>Observations.checkpoint(WorkflowInstance instance) -&gt; ObjectNode</code> exports actual state.
+- <code>ScriptedHost</code> provides executor provider, error handler, listeners, and append-only call observations.</p>
+<ul>
+<li>[ ] Add a test that sends <code>describe</code>, a linear pending workflow, then an expression request to one
+  adapter process. Assert valid JSON responses and no leaked executor calls from the prior request.</li>
+<li>[ ] Compile the adapter with existing test dependencies. Prepare a runtime classpath using Maven's
+  dependency plugin with <code>includeScope=test</code>; keep generated files under ignored <code>engine/target/</code>.
+  Launcher must use <code>exec java ... TckAdapterMain</code>; Maven preparation runs separately, never on stdout
+  after the JSON Lines protocol starts. Do not add runtime dependencies to the published engine artifact.</li>
+<li>[ ] Implement expression, template, definition round-trip, validation, topology, and runtime commands
+  by invoking existing public production methods. Serialize with Jackson 3 <code>JsonMapper</code>.</li>
+<li>[ ] <code>TextTemplate</code> is package-private. Create a test-only
+  <code>engine/src/test/java/io/apitomy/flow/engine/TckTemplateProbe.java</code> in that package to expose segment
+  parsing/rendering to the adapter. Do not make production internals public or duplicate the parser.
+  Java expression classification uses <code>ConditionEvaluator.isValid</code>; it does not claim subset classification.</li>
+<li>[ ] Native scripts create actual <code>NodeResult</code>, <code>ErrorResolution</code>, provider failures, and listener callbacks.
+  Record resolved inputs from <code>NodeExecutionContext</code>, not by independently evaluating configured inputs.</li>
+<li>[ ] For structured errors, record phase, identities, message category, original cause presence, and
+  suppressed-cause count where relevant. Preserve native exception identity assertions in native tests.</li>
+<li>[ ] Check script consumption after execution even if the engine converted a harness exception into a
+  FAILED instance. Report harness errors separately from observed workflow failures.</li>
+<li>[ ] Implement observation fields from actual history, activeBranches, joinArrivals, and callbacks.
+  Do not derive joined branches from topology or rewrite terminal cursor values to fit the browser.</li>
+<li>[ ] Verify launch and adapter tests with <code>./mvnw -B -Dtest='TckAdapterTest,ScriptedHostTest' test</code>
+  from <code>engine/</code>; then run the runner against the starter corpus with <code>--adapter java</code>.</li>
+</ul>
+<p><strong>Gate:</strong> no production Java behavior changes; deliberately bad executor script produces harness failure.
+Suggested commit: <code>test: expose Java engine through the shared TCK adapter</code>.</p>
+<h2 id="task-04-add-the-browser-simulation-adapter-and-native-protocol-tests">Task 04: Add the browser-simulation adapter and native protocol tests</h2>
+<p><strong>Depends on:</strong> 02. <strong>Deliverable:</strong> Node-hosted adapter invokes the exact browser modules.</p>
+<p><strong>Files:</strong>
+- Create <code>ui/tck/{adapter,protocol,observations}.ts</code> and matching test files in the map.
+- Create <code>ui/tsconfig.tck.json</code>, <code>ui/vite.tck.config.ts</code>.
+- Modify <code>ui/package.json</code>, <code>ui/vitest.config.ts</code>, and ESLint configuration only to cover adapter code.
+- Modify <code>.gitignore</code> for <code>ui/.tck-dist/</code> and local TCK reports if absent.</p>
+<p><strong>Interfaces:</strong>
+- <code>executeRequest(request: ExecuteRequest): AdapterResponse</code>.
+- <code>normalizeSimulation(state: SimState): JsonObject</code>.
+- <code>npm run build:tck</code> builds <code>.tck-dist/adapter.mjs</code>; <code>node .tck-dist/adapter.mjs</code> starts the adapter.</p>
+<ul>
+<li>[ ] Write protocol tests proving <code>runtime-recovery-v1</code> is not claimed and unknown commands fail.</li>
+<li>[ ] Bundle the adapter as a Node ESM executable using existing Vite tooling, leaving Node built-ins
+  external. Include a dedicated typecheck command <code>npx tsc -p tsconfig.tck.json --noEmit</code>.</li>
+<li>[ ] Extend Vitest's explicit include list with <code>tck/**/*.test.ts</code>; the current configuration includes
+  only <code>src/**/*.test.{ts,tsx}</code>. Extend lint inputs and Node types for this directory as well.</li>
+<li>[ ] Import <code>elEvaluator.ts</code>, <code>textTemplate.ts</code>, <code>simulate.ts</code>, <code>parallelRegions.ts</code>, validation,
+  workflow IO, and change-set modules directly. Do not copy their implementations into <code>ui/tck/</code>.</li>
+<li>[ ] Implement shared start as start+run; step mode exposes raw start then explicit steps. Complete maps
+  only a supported completed mock to <code>resumeSimulation</code>; runtime PENDING/FAILED result semantics remain
+  capability-gated. Reject an incompatible command instead of dropping its status field.</li>
+<li>[ ] Map <code>SimMock.output</code> to event mapping input. Do not substitute the informational <code>SimMock.event</code>.</li>
+<li>[ ] Normalize <code>blocked</code> to <code>waiting</code>; preserve original state in optional debug output. Keep browser
+  current-node/history differences visible to profile-specific assertions.</li>
+<li>[ ] Add same-engine <code>JSON.stringify</code>/parse round trips for <code>SimState</code>. Do not claim runtime-wire support.</li>
+<li>[ ] Capture expression non-finite values before JSON serialization using the tagged envelope.</li>
+<li>[ ] Run <code>npx vitest run tck/adapter.test.ts tck/protocol.test.ts</code>, <code>npx tsc --noEmit</code>, and
+  <code>npx tsc -p tsconfig.tck.json --noEmit</code> from <code>ui/</code>. Build and run the starter TCK with <code>--adapter browser</code>.</li>
+</ul>
+<p><strong>Gate:</strong> adapter uses production simulator functions; Step and Run remain separately testable.
+Suggested commit: <code>test: connect browser simulation to the shared TCK</code>.</p>
+<h2 id="task-05-migrate-existing-conformance-fixtures-without-weakening-assertions">Task 05: Migrate existing conformance fixtures without weakening assertions</h2>
+<p><strong>Depends on:</strong> 03, 04. <strong>Deliverable:</strong> existing shared vectors run through the central comparator.</p>
+<p><strong>Files:</strong>
+- Create <code>tools/tck/src/flow_tck/legacy.py</code> and <code>tools/tck/tests/test_legacy.py</code>.
+- Populate <code>conformance/tck/v1/cases/{expressions,definitions,validation,topology,budgets}.json</code>.
+- Populate routing cases in <code>cases/{lifecycle,parallel,serialization}.json</code>.
+- Update manifest, deviations, migration-map, and <code>conformance/README.md</code>.
+- Retain existing <code>ConformanceTest.java</code>, topology tests, and Vitest conformance tests initially.</p>
+<p><strong>Interfaces:</strong>
+- <code>expand_legacy(source: Path) -&gt; list[Case]</code> is a deterministic migration utility, not a runtime engine.
+- <code>materialize_budget_fixture(parameters: BudgetParameters, profile: str) -&gt; JsonObject</code> produces explicit
+  workflow documents; its outputs and profile substitutions are reviewable test data.</p>
+<ul>
+<li>[ ] Wrap or convert every vector in expressions, routing, validation, budgets, fork-budgets,
+  parallel-topology, config-valid/invalid, content-revision, and changesets. Preserve expected values.</li>
+<li>[ ] Prefer references to legacy data during transition rather than maintaining two manually edited copies.
+  Manifest entries may use <code>legacySource</code> and a named closed <code>legacyFormat</code>; unknown formats fail.
+  <code>expand_legacy</code> converts format only, never computes expected engine results.</li>
+<li>[ ] For budget cases, produce and store/inspect the concrete profile workflow before dispatch. The known
+  ACTION→WAIT browser substitution requires deviation <code>budget-automatic-node-substitution</code> and is reported
+  as equivalent-control-flow coverage rather than same-document coverage.</li>
+<li>[ ] Turn unsupported EL rows into Python/browser negative expectations and Java positive expectations.
+  Move <code>+=</code> into the supported profile and fix stale conformance prose.</li>
+<li>[ ] Preserve strict ordering and retained failure state in fork-budget cases; do not reduce assertions to
+  final status alone. Assert pre-resume and post-resume checkpoints with serialization before completion.</li>
+<li>[ ] Add comparator regression fixtures showing that a missing branch, extra node visit, leaked unselected
+  output, changed arrival order, or boolean/number confusion fails the migrated case.</li>
+<li>[ ] Run original Java conformance/topology/config/document tests and original UI conformance tests, then
+  <code>uv run --project tools/tck python -m flow_tck run --adapter java --adapter browser --report-dir .tck/m1</code>.</li>
+<li>[ ] Compare old test assertions with new ones in the migration map. Retire duplicate wrappers only after
+  all their assertions have replacements; keep specialized native assertions beside TCK cases.</li>
+</ul>
+<p><strong>Gate:</strong> all original vectors accounted for, both adapters pass, no accidental comparison relaxation.
+Suggested commit: <code>test: migrate existing conformance vectors to the versioned TCK</code>.</p>
+<h2 id="task-06-characterize-full-runtime-behavior-as-shared-scripted-host-cases">Task 06: Characterize full runtime behavior as shared scripted-host cases</h2>
+<p><strong>Depends on:</strong> 03, 05. <strong>Deliverable:</strong> Java-backed runtime oracle cases ready for Python.</p>
+<p><strong>Files:</strong>
+- Populate <code>cases/{actions,recovery,events,introspection,history,lifecycle,parallel}.json</code>.
+- Expand <code>ScriptedHost.java</code>, <code>Observations.java</code>, and their tests only as protocols require.
+- Update protocol schema, deviations, migration map, and the migration matrix's completion notes.</p>
+<p><strong>Interfaces:</strong> use frozen program and scripted-host vocabulary from 01–03. Extend it only with a concrete
+case demonstrating a missing observable boundary, and add protocol tests in every adapter.</p>
+<ul>
+<li>[ ] Migrate the matrix's runtime groups in small batches: start/completion; action results; recovery;
+  callbacks; info eligibility; event matching/keys/lookback; timeouts; history/title/body.</li>
+<li>[ ] For each group, write expectations by reading existing assertions, run Java, investigate differences,
+  and review the expected trace. Do not snapshot a whole Java response as an unquestioned golden.</li>
+<li>[ ] Include this host response shape in the action-retry family:</li>
+</ul>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="nt">"executors"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">        </span><span class="nt">"charge"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"responses"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">            </span><span class="p">{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"throw"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"temporary failure"</span><span class="p">},</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">            </span><span class="p">{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"result"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"COMPLETED"</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"receipt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"r-1"</span><span class="p">}}</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">        </span><span class="p">]}</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="nt">"recovery"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"responses"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolution"</span><span class="p">,</span><span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RETRY"</span><span class="p">}]},</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span><span class="nt">"listeners"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"audit"</span><span class="p">}]</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="p">}</span>
+</span></code></pre></div>
+<ul>
+<li>[ ] Pin retries by invocation count and resolved input sequence. Add a routing retry case that proves
+  executor invocation count remains one after action completion; cover exact local retry boundary.</li>
+<li>[ ] Cover missing/throwing providers, null results/status, non-string output keys, required ACTION output,
+  malformed handler resolutions, handler throw, original diagnostic retention, and listener isolation.</li>
+<li>[ ] Cover all <code>WorkflowError.Phase</code> values from the current enum rather than a hand-counted subset.
+  Compare identities and categories, leaving native cause-object identity checks in JUnit/pytest.</li>
+<li>[ ] Add normal event delivery versus timeout, no-op stale delivery while not parked, multiple receive
+  branches, loop re-entry, timeout-edge validation, and timeout without configured edge.</li>
+<li>[ ] Add human-title/body scalar, null, failure, JSON-object rendering, escaping, and history capture cases.
+  Keep browser-specific expectations where actual formatting/history differ.</li>
+<li>[ ] Add info methods for wrong node type, no active branch, terminal state, multiple parked branches,
+  unresolved inputs, and convenience-method first eligible branch selection.</li>
+<li>[ ] Run Java adapter tests and every new case; run browser for any case claiming shared capability.
+  <code>uv run --project tools/tck python -m flow_tck inventory</code> must show declining pending count.</li>
+</ul>
+<p><strong>Gate:</strong> every runtime category has reviewed expected observations before Python is used as its oracle.
+Suggested commit: <code>test: define shared runtime execution and recovery scenarios</code>.</p>
+<h2 id="task-07-implement-python-models-ownership-temporal-values-and-codecs">Task 07: Implement Python models, ownership, temporal values, and codecs</h2>
+<p><strong>Depends on:</strong> 01. <strong>Deliverable:</strong> installable typed Python core with correct data boundaries.</p>
+<p><strong>Files:</strong>
+- Create <code>python/{pyproject.toml,uv.lock,README.md}</code> and package <code>__init__.py</code>, <code>py.typed</code>.
+- Create <code>model.py</code>, <code>config.py</code>, <code>snapshots.py</code>, <code>serialization.py</code>, <code>temporal.py</code>.
+- Create model/serialization/temporal/snapshot tests from the file map.
+- Update root <code>.gitignore</code> for Python caches, virtual environments, build output, and TCK reports.</p>
+<p><strong>Interfaces:</strong>
+- <code>JsonValue = None | bool | int | float | str | list[JsonValue] | dict[str, JsonValue]</code> for wire data.
+- <code>freeze(value: object) -&gt; object</code>; <code>thaw(value: object) -&gt; JsonValue</code> for owned/native payloads.
+- Frozen <code>Workflow</code>, <code>WorkflowNode</code>, <code>WorkflowEdge</code>, <code>WorkflowInstance</code>, <code>HistoryEntry</code>, <code>ActiveBranch</code>.
+- <code>workflow_from_dict(data: Mapping[str, object]) -&gt; Workflow</code>; <code>workflow_to_dict(Workflow) -&gt; dict</code>.
+- <code>instance_from_dict(data: Mapping[str, object]) -&gt; WorkflowInstance</code>; <code>instance_to_dict(WorkflowInstance)</code>.
+- <code>load_workflow(text: str)</code>, <code>dump_workflow(workflow)</code>, <code>load_instance(text)</code>, <code>dump_instance(instance)</code>.
+- <code>Instant(epochSeconds: int, nanoAdjustment: int)</code>, <code>Duration(totalNanoseconds: int)</code>, <code>EventLookback</code>.</p>
+<ul>
+<li>[ ] Set Hatchling packaging, <code>requires-python = "&gt;=3.12"</code>, no core dependencies, typed package exports,
+  dev dependency group, strict mypy, ruff, and pytest configuration. Choose compatible tool versions and
+  lock actual resolutions with uv; do not invent versions without resolving them.</li>
+<li>[ ] Write mutation and codec tests first:</li>
+</ul>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_model_owns_nested_context</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">wire</span> <span class="o">=</span> <span class="n">minimal_instance_wire</span><span class="p">(</span><span class="n">context</span><span class="o">=</span><span class="p">{</span><span class="s2">"items"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}]})</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">instance</span> <span class="o">=</span> <span class="n">instance_from_dict</span><span class="p">(</span><span class="n">wire</span><span class="p">)</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">wire</span><span class="p">[</span><span class="s2">"context"</span><span class="p">][</span><span class="s2">"items"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">9</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="k">assert</span> <span class="n">instance_to_dict</span><span class="p">(</span><span class="n">instance</span><span class="p">)[</span><span class="s2">"context"</span><span class="p">]</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"items"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}]}</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_nanosecond_timestamp_survives_round_trip</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="n">wire</span> <span class="o">=</span> <span class="n">minimal_instance_wire</span><span class="p">(</span><span class="n">context</span><span class="o">=</span><span class="p">{})</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="n">wire</span><span class="p">[</span><span class="s2">"createdOn"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2026-12-14T10:20:30.123456789Z"</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="k">assert</span> <span class="n">instance_to_dict</span><span class="p">(</span><span class="n">instance_from_dict</span><span class="p">(</span><span class="n">wire</span><span class="p">))[</span><span class="s2">"createdOn"</span><span class="p">]</span> <span class="o">==</span> <span class="n">wire</span><span class="p">[</span><span class="s2">"createdOn"</span><span class="p">]</span>
+</span></code></pre></div>
+<p>Define <code>minimal_instance_wire</code> in <code>python/tests/conftest.py</code> with all current instance fields and a fixed
+  ID/status/timestamp. It creates input data only; expectations remain in each test.
+- [ ] Inventory every Java record component and JSON annotation; include optional history input/title/body,
+  edge <code>isTimeout</code>, model enum wire names, and legacy-null branch/join normalization.
+- [ ] Implement frozen data containers and recursive ownership. Native objects remain opaque immutable host
+  references; reject cycles and non-JSON serialization explicitly. Share privately owned subtrees safely.
+- [ ] Config views preserve raw authored key presence/nulls/extensions. Accessors apply defaults without
+  rewriting the wire. Reject wrong types rather than using truthiness/coercion; <code>required=1</code> is not true.
+- [ ] Preserve nanoseconds in ISO instants and durations; normalize negative instants correctly. Add signed,
+  fractional, day/time, malformed, zero, and positive-only timeout/lookback tests. Do not use float seconds.
+- [ ] Codec functions use explicit field maps rather than blindly applying <code>dataclasses.asdict</code>. Align
+  unknown top-level handling with Java for runtime models; raw document tools later retain raw documents.
+- [ ] Run <code>uv run --project python pytest python/tests/test_models.py python/tests/test_serialization.py
+  python/tests/test_temporal.py python/tests/test_snapshots.py</code> as one command line.
+- [ ] Run <code>uv run --project python mypy python/src</code> and <code>uv run --project python ruff check python</code>.</p>
+<p><strong>Gate:</strong> caller mutation/export mutation cannot alter snapshots; nanosecond wire data survives unchanged.
+Suggested commit: <code>feat: add Python workflow models and lossless snapshot codecs</code>.</p>
+<h2 id="task-08-implement-browser-compatible-expressions-and-text-templates">Task 08: Implement browser-compatible expressions and text templates</h2>
+<p><strong>Depends on:</strong> 07. <strong>Deliverable:</strong> Python expression semantics proven against browser vectors.</p>
+<p><strong>Files:</strong> create <code>python/src/apitomy_flow/expressions/</code> files in the map; expression/template tests.
+Add expanded expression and template cases to the reserved TCK case files through the corpus owner.</p>
+<p><strong>Interfaces:</strong>
+- <code>classify_expression(source: str | None) -&gt; Literal["supported", "invalid", "unsupported"]</code>.
+- <code>resolve_expression(source: str | None, context: Mapping[str, object], event: Mapping[str, object] | None
+  = None) -&gt; object</code>.
+- <code>evaluate_condition(source, context, event=None) -&gt; bool</code> uses strict boolean result identity.
+- <code>ExpressionError(expression: str, category: str, message: str)</code> with syntax/evaluation/unsupported kinds.
+- <code>parse_template(source: str) -&gt; tuple[TemplateSegment, ...]</code>.
+- <code>classify_template(source: str) -&gt; ExpressionSyntax</code>; <code>render_template(source, evaluator) -&gt; str</code>.</p>
+<ul>
+<li>[ ] Port tests before algorithms. Include the current <code>+=</code> cases, malformed lazy arms, Unicode bracket
+  keys, ASCII identifier classification, unsupported calls/lambdas/collections/assignment, and precedence.</li>
+<li>[ ] Implement lexer→full AST parse→evaluation as separate phases. Entire expressions must parse even
+  when a branch is not evaluated; lazy evaluation must not evaluate the unused branch.</li>
+<li>[ ] Explicit tests distinguish Python traps:</li>
+</ul>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_routing_requires_boolean_true</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="k">assert</span> <span class="n">evaluate_condition</span><span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">is</span> <span class="kc">False</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="k">assert</span> <span class="n">evaluate_condition</span><span class="p">(</span><span class="s2">"'true'"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">is</span> <span class="kc">False</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="k">assert</span> <span class="n">evaluate_condition</span><span class="p">(</span><span class="s2">"true"</span><span class="p">,</span> <span class="p">{})</span> <span class="ow">is</span> <span class="kc">True</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_remainder_uses_browser_sign_rule</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    <span class="k">assert</span> <span class="n">resolve_expression</span><span class="p">(</span><span class="s2">"-5 % 2"</span><span class="p">,</span> <span class="p">{})</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_numeric_boolean_coercion_is_rejected</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="n">ExpressionError</span><span class="p">):</span>
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>        <span class="n">resolve_expression</span><span class="p">(</span><span class="s2">"1 ? 'yes' : 'no'"</span><span class="p">,</span> <span class="p">{})</span>
+</span></code></pre></div>
+<ul>
+<li>[ ] Implement boolean, numeric, string, equality, relational, property/index, and empty helpers from the
+  browser source. Account for null navigation errors, missing keys, numeric index coercion, boolean/number
+  type distinction, negative remainder, zero division, non-finite observations, and number-to-string forms.</li>
+<li>[ ] Characterize browser edge cases before labeling them portable: numeric-string hex/exponents,
+  whitespace, NaN comparison, object identity, Unicode ordering, and large numbers. Preserve browser/Python
+  equivalence where supported; record confirmed Java differences instead of rewriting Java semantics.</li>
+<li>[ ] Restrict scope to context/event and JSON navigation. Unsupported host attribute/call syntax must not
+  execute Python behavior. Native opaque objects are not traversable expression beans.</li>
+<li>[ ] Parse templates with escaped <code>\${</code>, quote-aware brace matching, nested braces, and empty/unclosed
+  expression failures. Render null as empty, JSON containers as compact JSON, and booleans lowercase.</li>
+<li>[ ] Add data-driven local smoke tests and run all expression/template TCK inputs against Python functions
+  during development; central three-adapter verification becomes mandatory when 16 is available.</li>
+<li>[ ] Run expression/template pytest files, mypy, ruff, and existing browser expression/template Vitest files
+  plus <code>npx tsc --noEmit</code> whenever adding browser cases or adjusting its adapter.</li>
+</ul>
+<p><strong>Gate:</strong> no Python eval/exec; all current browser-supported expression fixtures have Python coverage.
+Suggested commit: <code>feat: implement browser-compatible EL evaluation in Python</code>.</p>
+<h2 id="task-09-implement-graph-indexes-parallel-analysis-and-validation">Task 09: Implement graph indexes, parallel analysis, and validation</h2>
+<p><strong>Depends on:</strong> 07, 08 for expression validation. <strong>Deliverable:</strong> Java-compatible graph/config rejection.</p>
+<p><strong>Files:</strong> create <code>graph.py</code>, <code>topology.py</code>, <code>validation/{__init__,shape,semantic}.py</code>; corresponding tests.
+Update shared definition/validation/topology cases and migration map with the corpus owner.</p>
+<p><strong>Interfaces:</strong>
+- <code>WorkflowGraphIndex(workflow)</code> exposes <code>node(node_id)</code>, <code>outgoing(node_id)</code>, <code>incoming(node_id)</code>.
+- <code>analyze_parallel_regions(workflow) -&gt; ParallelAnalysis</code> with forks, join map, arrival edges, problems.
+- <code>ValidationProblem(code, severity, nodeId=None, edgeId=None, field=None, message=None)</code>.
+- <code>validate_shape(data: object) -&gt; tuple[ValidationProblem, ...]</code>.
+- <code>validate_workflow(workflow: Workflow) -&gt; tuple[ValidationProblem, ...]</code>.
+- <code>WorkflowValidationError(problems)</code> is defined in <code>errors.py</code> and raised by start, not pure validation.</p>
+<ul>
+<li>[ ] Add priority tie/declaration-order tests and same-ID/different-definition tests before caching.</li>
+<li>[ ] Implement immutable adjacency and graph lookup. Initially bind the index to an owned immutable
+  workflow or pass it per call; do not recreate Java weak-identity caching unless profiling justifies it.
+  Cache by object identity with safe lifetime if added; never by workflow ID/version alone.</li>
+<li>[ ] Port closed-region topology analysis including conditional merges, nested forks, crossing regions,
+  external arrivals, cycles/reentry, distinct join incoming edges, and exclusion of timeout edges.</li>
+<li>[ ] Add a rejected topology case asserting the executor call log is empty after failed start.</li>
+<li>[ ] Port validator phases in existing order: shape preflight, graph, connectivity, expressions, typed
+  configuration, and topology. Inventory all problem codes and severities from current sources/tests.</li>
+<li>[ ] Raw shape tests must reach shape validation before dataclass construction can hide malformed input.
+  Distinguish parse/boundary failures from semantic workflow problems in the adapter.</li>
+<li>[ ] Cover config extensions/nullability, literal inputs, required declarations, duplicate IDs, default and
+  timeout edges, positive timeout/lookback rules, correlation key shape, title/body syntax, and Unicode.</li>
+<li>[ ] Use subset syntax warnings for Python unsupported EL; evaluate-error behavior belongs to execution.
+  Keep malformed subset syntax severities aligned with the existing browser and Java applicable cases.</li>
+<li>[ ] Run topology/validation/config pytest files and all relevant shared case IDs. Once 16 exists, verify
+  all three profiles through the central runner rather than relying solely on native assertions.</li>
+</ul>
+<p><strong>Gate:</strong> unsupported graph/config shapes fail before any executor side effects; no silent coercion.
+Suggested commit: <code>feat: add Python workflow validation and parallel topology analysis</code>.</p>
+<h2 id="task-10-implement-spi-value-resolution-structured-errors-and-recovery-policy">Task 10: Implement SPI, value resolution, structured errors, and recovery policy</h2>
+<p><strong>Depends on:</strong> 07, 08. <strong>Deliverable:</strong> side-effect boundaries independently testable before the driver.</p>
+<p><strong>Files:</strong> create <code>spi.py</code>, <code>errors.py</code>, <code>values.py</code>, <code>recovery.py</code>; associated four pytest files.</p>
+<p><strong>Interfaces:</strong>
+- <code>NodeResult(status: NodeResultStatus | None, output: Mapping[str, object] | None)</code>.
+- <code>NodeExecutionContext(workflow, instance, node, inputs)</code> owns its JSON data.
+- <code>NodeExecutor.action_type() -&gt; str</code>; <code>NodeExecutor.execute(context) -&gt; NodeResult</code>.
+- <code>ExecutorProvider.from_list(executors: Sequence[NodeExecutor]) -&gt; ExecutorProvider</code>.
+- <code>ExecutorProvider.get_executor(action_type: str) -&gt; NodeExecutor | None</code>.
+- <code>ErrorResolution(action: ErrorAction | None, targetNodeId: str | None = None)</code>.
+- <code>WorkflowError(phase, nodeId, edgeId, expression, field, message, cause=None, original=None)</code>.
+- <code>WorkflowErrorHandler.handle_error(instance, node, result, error) -&gt; ErrorResolution</code>.
+- <code>resolve_inputs(node, context)</code>, <code>recorded_inputs(node, context)</code>, <code>validate_result(node, result)</code>,
+  <code>validate_outputs(node, output)</code>, <code>merge_output(instance, node, output)</code> live in <code>values.py</code>.
+- <code>RecoveryPolicy.resolve(workflow, instance, node, result, error) -&gt; Recovery</code>.</p>
+<ul>
+<li>[ ] Write registration tests for empty provider, snapshot isolation, null executors, blank types,
+  duplicate types, and action-type method exceptions. Add result/handler malformed-boundary tests.</li>
+<li>[ ] Use permissive result/resolution construction where Java is permissive, then diagnose at engine
+  boundaries. Do not replace recoverable malformed-result errors with constructor exceptions.</li>
+<li>[ ] Implement expression-valued string inputs and literal non-string inputs, preserving blank/null
+  behavior. Capture field/expression on resolution errors. History's quiet resolution is distinct from
+  execution input resolution and must not suppress execution failures.</li>
+<li>[ ] Validate required ACTION outputs before alias mapping. Non-action metadata behavior follows Java.
+  Preserve undeclared outputs and explicit null. Add collision characterization if renamed keys collide;
+  do not invent a cross-language order guarantee for Java HashMap ambiguity.</li>
+<li>[ ] Event output mappings all read the same original context; build a temporary result and publish only
+  if all mappings succeed. No mappings produce an empty result, not the event payload.</li>
+<li>[ ] Implement phase-aware contextual wrapping and recovery decision validation. Invalid handlers fail
+  once with <code>ERROR_HANDLER</code>, preserving original plus handler cause without recursive handler invocation.</li>
+<li>[ ] Keep <code>RecoveryPolicy</code> pure with respect to workflow state and callbacks. A returned <code>Recovery</code>
+  exposes <code>awaits_external_delivery(node)</code> for the driver to apply in the correct phase.</li>
+<li>[ ] Run SPI/value/recovery-policy tests, mypy and ruff. Once adapter exists, run associated runtime TCK
+  cases against both Java and Python, including malformed native values constructed by host scripts.</li>
+</ul>
+<p><strong>Gate:</strong> structured diagnostics preserve the phase and field; no partial output merge on failure.
+Suggested commit: <code>feat: add Python executor and recovery extension contracts</code>.</p>
+<h2 id="task-11-implement-linear-lifecycle-pending-actions-and-immutable-history">Task 11: Implement linear lifecycle, pending actions, and immutable history</h2>
+<p><strong>Depends on:</strong> 09, 10. <strong>Deliverable:</strong> executable public API for validated non-parallel workflows.</p>
+<p><strong>Files:</strong> create <code>engine.py</code>, <code>driver.py</code>, <code>test_engine_linear.py</code>; update exports in <code>__init__.py</code>.</p>
+<p><strong>Interfaces:</strong> full lifecycle signatures use existing planned types:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">WorkflowEngine</span><span class="p">:</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>        <span class="n">executor_provider</span><span class="p">:</span> <span class="n">ExecutorProvider</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>        <span class="n">listeners</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">WorkflowEventListener</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>        <span class="n">error_handler</span><span class="p">:</span> <span class="n">WorkflowErrorHandler</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>        <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>        <span class="n">clock</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Instant</span><span class="p">]</span> <span class="o">=</span> <span class="n">system_instant</span><span class="p">,</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">        </span><span class="sd">"""Create a synchronous stateless engine with owned registrations."""</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">start_workflow</span><span class="p">(</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>        <span class="bp">self</span><span class="p">,</span> <span class="n">workflow</span><span class="p">:</span> <span class="n">Workflow</span><span class="p">,</span> <span class="n">initial_context</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>        <span class="n">instance_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span><span class="p">:</span>
+</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">        </span><span class="sd">"""Validate and advance a new instance to quiescence."""</span>
+</span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
+</span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">complete_node</span><span class="p">(</span>
+</span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>        <span class="bp">self</span><span class="p">,</span> <span class="n">workflow</span><span class="p">:</span> <span class="n">Workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="n">WorkflowInstance</span><span class="p">,</span> <span class="n">node_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="__span-10-20"><a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>        <span class="n">result</span><span class="p">:</span> <span class="n">NodeResult</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-21"><a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span><span class="p">:</span>
+</span><span id="__span-10-22"><a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">        </span><span class="sd">"""Complete or repark the addressed active node and advance its branch."""</span>
+</span><span id="__span-10-23"><a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>
+</span><span id="__span-10-24"><a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">complete_current_node</span><span class="p">(</span>
+</span><span id="__span-10-25"><a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>        <span class="bp">self</span><span class="p">,</span> <span class="n">workflow</span><span class="p">:</span> <span class="n">Workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="n">WorkflowInstance</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">NodeResult</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-10-26"><a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span><span class="p">:</span>
+</span><span id="__span-10-27"><a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">        </span><span class="sd">"""Complete the sole parked branch or reject an ambiguous completion."""</span>
+</span><span id="__span-10-28"><a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a>
+</span><span id="__span-10-29"><a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cancel_workflow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workflow</span><span class="p">:</span> <span class="n">Workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="n">WorkflowInstance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span><span class="p">:</span>
+</span><span id="__span-10-30"><a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="w">        </span><span class="sd">"""Return a cancelled snapshot, or the existing terminal snapshot."""</span>
+</span></code></pre></div>
+<p>These are interface declarations for implementation, not valid completed method bodies. <code>system_instant</code>
+is implemented in <code>temporal.py</code> using <code>time.time_ns</code>; listener types are declared in <code>spi.py</code> in this task.</p>
+<ul>
+<li>[ ] Add red tests for start→end, start→pending ACTION→end, HUMAN_TASK parking, WAIT parking, invalid
+  start inputs, cancellation, and completion of a terminal/wrong node.</li>
+<li>[ ] Define internal <code>WorkKind</code> CONTINUE/MOVE/ENTER/RETRY and immutable <code>BranchWork</code>; keep call-local
+  deque and budget in <code>driver.py</code>. Establish the queue architecture now, even for one root branch.</li>
+<li>[ ] Implement validation and required start inputs before execution. Match Java's lack of start-default
+  application; include an explicit browser-difference fixture instead of making Python more permissive.</li>
+<li>[ ] Invoke synchronous actions with resolved owned inputs. COMPLETED validates/maps/history-merges;
+  PENDING parks and supports partial context output; FAILED enters the error policy.</li>
+<li>[ ] Build history with branch attribution, node/edge metadata, entered/completed timestamps, and recorded
+  inputs. Complete the correct open visit in loops, never the first visit with the same node ID.</li>
+<li>[ ] Enforce 100 shared advancement units, terminal no-ops, and correct retained state on budget failure.
+  Exact retry phase integration is completed in 13, with failing cases explicitly tracked until then.</li>
+<li>[ ] Define <code>WorkflowEventListener</code> no-op methods for started/completed/failed/cancelled, node entered/
+  completed, and edge followed, with signatures matching corresponding Java event payloads. Implement
+  basic ordered dispatch now; exhaustive ordering/isolation belongs to 13.</li>
+<li>[ ] Run linear engine tests, existing foundation tests, mypy and ruff. Activate initial Python adapter
+  work in 16 so central lifecycle fixtures verify the driver as early as possible.</li>
+</ul>
+<p><strong>Gate:</strong> state is never stored on the engine; original instance/context/history remain unchanged.
+Suggested commit: <code>feat: implement Python workflow lifecycle and pending execution</code>.</p>
+<h2 id="task-12-complete-structured-forkjoin-and-shared-budget-accounting">Task 12: Complete structured fork/join and shared budget accounting</h2>
+<p><strong>Depends on:</strong> 11. <strong>Deliverable:</strong> deterministic branch-aware runtime parity.</p>
+<p><strong>Files:</strong> modify <code>driver.py</code>, <code>engine.py</code>, and topology integration; create <code>test_engine_parallel.py</code>.
+Add cases to <code>parallel.json</code> and <code>budgets.json</code> with the corpus owner.</p>
+<p><strong>Interfaces:</strong> preserve public lifecycle signatures. Internal driver accepts workflow/index/analysis,
+instance, initial work deque, and host boundary callbacks; it returns a new instance at quiescence.</p>
+<ul>
+<li>[ ] Add nested fork, conditional paths, both completion orders, partial joins, looped forks, and mixed
+  pending/synchronous action cases. Include repeated node visits and branch-attributed history.</li>
+<li>[ ] Port queue/move/enter/quiesce ordering from Java. Each child edge MOVE costs one unit; selecting a
+  successful fork costs none. Preserve branch numbering in stable priority order.</li>
+<li>[ ] At a join, record incoming edge arrival and wait for required distinct arrivals; retain ordered
+  arrivals across serialization. Nested joins must reconstruct parent branch identity exactly as Java.</li>
+<li>[ ] Ensure completing one parked node does not make unanswered siblings runnable. END and fail-fast
+  failure terminate sibling work consistently with current Java retained-state semantics.</li>
+<li>[ ] Add 100/101-child and partial-budget cases that assert the exact entered prefix, context, history,
+  branch IDs, and join arrivals. A budget failure must not fabricate an unentered child.</li>
+<li>[ ] Add convenience-completion rejection with multiple branches and explicit node completion success.</li>
+<li>[ ] Run all parallel/topology/budget Python tests and Java/Python shared cases. Run browser variants for
+  pending-only and transformed-budget cases; verify Step and Run both preserve budget within advancement.</li>
+</ul>
+<p><strong>Gate:</strong> no hidden threads; exact branch state and failure prefixes match shared expectations.
+Suggested commit: <code>feat: implement Python structured parallel execution</code>.</p>
+<h2 id="task-13-complete-recovery-sequencing-retries-and-listener-guarantees">Task 13: Complete recovery sequencing, retries, and listener guarantees</h2>
+<p><strong>Depends on:</strong> 12. <strong>Deliverable:</strong> phase-specific recovery with exact callback and budget behavior.</p>
+<p><strong>Files:</strong> modify <code>driver.py</code>, <code>engine.py</code>, <code>recovery.py</code>, <code>spi.py</code>; create <code>test_engine_recovery.py</code>.</p>
+<p><strong>Interfaces:</strong> <code>WorkflowEventListener</code> signatures remain stable. <code>WorkflowError</code> chains retain both
+handler cause and original diagnostic through explicit fields plus Python exception chaining.</p>
+<ul>
+<li>[ ] Run runtime recovery fixtures red against Python and implement one phase at a time.</li>
+<li>[ ] Local action execution retries permit eleven total attempts. External ACTION RETRY reexecutes;
+  non-action external completion RETRY remains parked; event mapping retry remains parked.</li>
+<li>[ ] Edge-condition/edge-selection RETRY redoes routing only. Human input resolution retries on entry
+  consume the shared driver budget. Recovery transition enqueues entry rather than recursive execution.</li>
+<li>[ ] Track last recovery diagnostic through budget exhaustion. Invalid handler responses fail once.</li>
+<li>[ ] Listener callbacks observe snapshots at the same points as Java: edge-followed before target entry
+  or join accounting; node-completed after output/history update; pending/failed results omit completion.</li>
+<li>[ ] Add listener-throws-first, second-listener-still-runs, registration-list-mutation, retained-snapshot,
+  and terminal-callback-state tests. Native Python tests verify <code>KeyboardInterrupt</code>/<code>SystemExit</code> propagate.</li>
+<li>[ ] Assert start-entry history timing separately from later entries. Recovery transition does not invent
+  an edge-followed callback; cancellation observes terminal status before host persistence.</li>
+<li>[ ] Run runtime-host and runtime-recovery TCK profiles for Java/Python, plus all Python engine tests,
+  mypy and ruff. Any changed Java expectation requires source evidence and review, not golden regeneration.</li>
+</ul>
+<p><strong>Gate:</strong> invocation counts, diagnostics, callbacks, and retained snapshots match the contract.
+Suggested commit: <code>feat: complete Python recovery and lifecycle event semantics</code>.</p>
+<h2 id="task-14-implement-parked-node-introspection-and-human-task-presentation">Task 14: Implement parked-node introspection and human-task presentation</h2>
+<p><strong>Depends on:</strong> 11, 08. <strong>Deliverable:</strong> host-facing info APIs and faithful history presentation fields.</p>
+<p><strong>Files:</strong> create <code>info.py</code>, <code>test_info.py</code>; modify <code>engine.py</code>, <code>driver.py</code>, <code>values.py</code>, exports.</p>
+<p><strong>Interfaces:</strong> frozen <code>ActionInfo</code>, <code>HumanTaskInfo</code>, <code>ReceiveEventInfo</code>, <code>WaitInfo</code>, <code>OutputDefinition</code>,
+<code>OutputOption</code>, and <code>EventOutputMapping</code>; all four engine <code>get_*_info</code> methods accept optional node_id.
+<code>resolve_expression(expression: str | None, context: Mapping[str, object]) -&gt; object</code> delegates to evaluator.</p>
+<ul>
+<li>[ ] Migrate info eligibility and output-definition metadata cases from Java before implementing getters.</li>
+<li>[ ] Resolve only active parked matching-kind nodes in WAITING instances. Convenience getters follow the
+  single current node or first eligible parked branch when currentNodeId is null; do not pick arbitrarily.</li>
+<li>[ ] Action/human input resolution failures throw structured errors without recovery or state mutation.
+  Match output labels, widget defaults, options, contextKey normalization, required flags, and defaults.</li>
+<li>[ ] Titles are EL expressions, not templates. Missing/blank/null/error uses node name; preserve lowercase
+  boolean and agreed numeric formatting for scalar titles and correlation keys.</li>
+<li>[ ] Bodies are templates; parse failure falls back to description, expression failures render empty.
+  Output is raw Markdown. Capture title/body at entry in history according to Java's configured-body rules.
+  Python renders container values as compact JSON like the browser; Java's map/list text is an explicit
+  presentation deviation, not a reason to change historical strings or weaken scalar assertions.</li>
+<li>[ ] Add cases where context changes after task entry, proving stored history is not recomputed while
+  current info is resolved according to the existing API. Include looped tasks and multiple visits.</li>
+<li>[ ] Use precise temporal values in WaitInfo and ReceiveEventInfo; no scheduler is introduced.</li>
+<li>[ ] Run info/template/history TCK cases, native info tests, mypy and ruff.</li>
+</ul>
+<p><strong>Gate:</strong> getters are read-only and history records values from the correct visit.
+Suggested commit: <code>feat: add Python parked-node info and human-task presentation</code>.</p>
+<h2 id="task-15-implement-event-correlation-lookback-and-timeout-advancement">Task 15: Implement event correlation, lookback, and timeout advancement</h2>
+<p><strong>Depends on:</strong> 12, 14. <strong>Deliverable:</strong> full receive-event runtime host contract.</p>
+<p><strong>Files:</strong> create <code>events.py</code>, <code>test_events.py</code>; modify <code>engine.py</code>, <code>driver.py</code>, <code>info.py</code>.</p>
+<p><strong>Interfaces:</strong>
+- <code>matches_event(workflow, instance, event, *, node_id=None) -&gt; bool</code>.
+- <code>evaluate_event_key(workflow, node_id, event) -&gt; str | None</code>.
+- <code>on_receive_event_timeout(workflow, instance, node_id) -&gt; WorkflowInstance</code>.
+- ReceiveEventInfo includes event type, match expressions, mappings, lookback, subscription key, timeout.</p>
+<ul>
+<li>[ ] Add event type mismatch, every-match predicate, null/error key, scalar key normalization, and
+  event-only key scope cases. Missing/failed expressions return false/null according to the API.</li>
+<li>[ ] Match subscription key against context and event key against event with empty context; require equal
+  non-null values before remaining predicates. Multi-branch convenience matching succeeds if any eligible
+  receive branch matches. Matching never mutates state or delivers the event itself.</li>
+<li>[ ] Implement lookback <code>run-start</code>, <code>none</code>, and positive duration metadata. Do not query event storage.</li>
+<li>[ ] Normal completion excludes timeout edges; timeout completes history with empty output and follows
+  the timeout edge without event mapping. It invokes actual node-completed and edge-followed callbacks.</li>
+<li>[ ] No-op when instance/node is ineligible; throw on an eligible receive node lacking a timeout edge.
+  Preserve parked sibling branches and repeated-activation history. Do not claim activation-token safety.</li>
+<li>[ ] Run event/timeout TCK cases for Java/Python, validation cases for all three, native event tests,
+  mypy and ruff. Add no real timer sleeps; host delivery is an explicit command.</li>
+</ul>
+<p><strong>Gate:</strong> event/timer race tests use serial host deliveries and preserve Java's current no-op semantics.
+Suggested commit: <code>feat: add Python event correlation and receive-event timeouts</code>.</p>
+<h2 id="task-16-complete-the-python-tck-adapter-and-verify-all-runtime-profiles">Task 16: Complete the Python TCK adapter and verify all runtime profiles</h2>
+<p><strong>Depends on:</strong> start after 11; finish after 12–15.
+<strong>Deliverable:</strong> central verification of the actual Python API.</p>
+<p><strong>Files:</strong> create <code>python/tck_adapter/</code> files and <code>python/tests/test_tck_adapter.py</code>; update adapter config.</p>
+<p><strong>Interfaces:</strong> same describe/execute/export/import protocol as Java. Launch command is
+<code>uv run --project . python -m tck_adapter</code> with working directory <code>python/</code>.</p>
+<ul>
+<li>[ ] Implement request parsing and session isolation independently of <code>flow_tck</code>; never import its
+  assertions or the expected corpus into the adapter. Use production engine/model APIs exclusively.</li>
+<li>[ ] Port scripted-host behavior from the protocol, not Java engine behavior. Exhausted scripts remain
+  harness errors even when caught by the Python runtime's normal exception boundary.</li>
+<li>[ ] Record native executor inputs, recovery calls, callbacks, and checkpoints. Normalize only documented
+  wire/presentation differences; keep expression errors and non-finite observations typed.</li>
+<li>[ ] Expose exact required final capabilities in describe. During development the runner may use an
+  explicit development profile, but release profile remains fixed and incomplete cases remain failures.</li>
+<li>[ ] Implement export/import with real <code>dump_instance</code>/<code>load_instance</code> and no expected-state reconstruction.</li>
+<li>[ ] Add process smoke tests for two consecutive independent runs, protocol error, malformed host result,
+  unsupported expression, and nanosecond instance wire export.</li>
+<li>[ ] Run <code>uv run --project tools/tck python -m flow_tck run --adapter java --adapter python
+  --adapter browser --report-dir .tck/m3</code> as one command line after adapters are built.</li>
+<li>[ ] Investigate every discrepancy. Classify genuine implementation bugs, confirmed pre-existing profile
+  differences, or harness faults; do not add ad hoc per-case adapter exceptions.</li>
+</ul>
+<p><strong>Gate:</strong> all applicable runtime/expression/validation cases pass; adapter cannot inspect expectations.
+Suggested commit: <code>test: verify Python engine with the shared compatibility kit</code>.</p>
+<h2 id="task-17-add-optional-content-revision-and-change-set-tools">Task 17: Add optional content-revision and change-set tools</h2>
+<p><strong>Depends on:</strong> 07, 05. <strong>Deliverable:</strong> existing JSON document-tool contracts available in Python.</p>
+<p><strong>Files:</strong> create <code>document_tools/{__init__,revision,changesets}.py</code>, <code>test_document_tools.py</code>.
+Modify <code>python/pyproject.toml</code>, lockfile, Python adapter, document-tools cases.</p>
+<p><strong>Interfaces:</strong>
+- <code>content_revision(document: Mapping[str, JsonValue]) -&gt; str</code>.
+- <code>strip_layout(document: Mapping[str, JsonValue]) -&gt; dict[str, JsonValue]</code>.
+- <code>apply_changeset(document, change_set) -&gt; ChangeSetResult</code>; both inputs are <code>Mapping[str, JsonValue]</code>.
+- Frozen <code>ChangeSetResult</code>/<code>ChangeSetError</code> mirror current wire fields/error codes, not Python exceptions
+  invented for normal change-set rejection.</p>
+<ul>
+<li>[ ] Add <code>rfc8785</code> to optional <code>document-tools</code> extra, resolve and lock it. Import it only within the
+  document-tools package; core <code>import apitomy_flow</code> must work without the extra.</li>
+<li>[ ] Run all existing content hash vectors red, then implement deep-copy layout stripping and RFC 8785
+  UTF-8 canonical hash with the existing <code>sha256:</code> prefix. Add non-ASCII key ordering and negative-zero
+  vectors; characterize large-number constraints without silently narrowing legacy fixtures.</li>
+<li>[ ] Migrate every current change-set operation/error code from <code>ChangeSets.java</code> and shared vectors.
+  Cover baseRevision conflict, atomic rollback, unset semantics, cascades, renames, ordering, and field
+  validation. Hash the original raw document, not a codec-normalized workflow model.</li>
+<li>[ ] The legacy fixture token <code>@current</code> is resolved by the fixture migration layer as an explicit test
+  input convention, never by the public change-set API. Calculate its value from the input document.</li>
+<li>[ ] Add mutation isolation tests proving failed and successful operations do not alter the input document.</li>
+<li>[ ] Run document-tools TCK across all three with the extra installed, native tool tests, mypy and ruff.
+  Verify a clean core-only environment imports/runs a minimal workflow without the optional dependency.</li>
+</ul>
+<p><strong>Gate:</strong> hashes and change-set results match existing vectors exactly; no runtime core dependency added.
+Suggested commit: <code>feat: add optional Python workflow document tools</code>.</p>
+<h2 id="task-18-prove-wire-interchange-snapshot-isolation-and-host-boundary-behavior">Task 18: Prove wire interchange, snapshot isolation, and host-boundary behavior</h2>
+<p><strong>Depends on:</strong> 06, 13, 15, 16. <strong>Deliverable:</strong> bidirectional runtime resume and ownership evidence.</p>
+<p><strong>Files:</strong> create <code>tools/tck/src/flow_tck/interchange.py</code>, <code>tests/test_interchange.py</code>.
+Expand serialization cases, Python snapshot tests, Java adapter tests; preserve Java ownership tests.</p>
+<p><strong>Interfaces:</strong> CLI <code>interchange --from java --to python --report-dir PATH</code> (and reverse/self pairs).
+Cases declare export-prefix, continuation-program, continuation-host scripts, and final shared assertions.</p>
+<ul>
+<li>[ ] Test coordinator failure handling with fake producer/consumer adapters before real interchange.</li>
+<li>[ ] Produce a parked instance using the source engine; pass its raw wire unchanged to the destination
+  codec; execute the continuation using real destination APIs. Assert intermediate and final state.</li>
+<li>[ ] Required scenarios: linear pending action; partial PENDING output; one of two parallel arrivals;
+  nested join; receive-event mapping; timeout path; human task title/body/input; loop visit history;
+  recovery after deserialization; cancellation/terminal no-op. Use portable expressions and JSON values.</li>
+<li>[ ] Run Java→Java and Python→Python controls as well as Java→Python/Python→Java to distinguish ordinary
+  serialization defects from language interchange defects. Never run browser SimState as runtime wire.</li>
+<li>[ ] Assert existing timestamps retain nanoseconds through decoding/reencoding; newly created timestamps
+  are valid and present, not equal across runtime clocks. Preserve branch IDs and ordered arrivals exactly.</li>
+<li>[ ] Add native ownership tests for executor input, callback retained snapshot, original completion payload,
+  exported dictionaries, nested lists/nulls, and opaque immutable host values. Add a large-payload test
+  checking structural sharing/copy count rather than a fragile millisecond threshold.</li>
+<li>[ ] Preserve Java weak-cache/concurrent-publication and exception-identity tests as native. Add Python
+  tests for provider reuse across independent instances and absence of per-instance engine state.</li>
+<li>[ ] Run all four interchange directions, ownership tests, and TCK runtime profiles; confirm installed
+  Python package codecs work, not just source-tree imports.</li>
+</ul>
+<p><strong>Gate:</strong> snapshots are transferable for the documented portable contract;
+browser wire parity is not claimed.
+Suggested commit: <code>test: prove Java Python instance interchange and snapshot isolation</code>.</p>
+<h2 id="task-19-complete-migration-accounting-and-strengthen-shared-regression-coverage">Task 19: Complete migration accounting and strengthen shared regression coverage</h2>
+<p><strong>Depends on:</strong> 05, 06, 16, 17, 18. <strong>Deliverable:</strong> audited coverage with no silent semantic test loss.</p>
+<p><strong>Files:</strong> finish migration-map, deviations, all case files, inventory/report tooling and tests.
+Update old Java/Vitest wrappers only where shared cases fully replace their assertions.</p>
+<p><strong>Interfaces:</strong> <code>flow_tck inventory --strict</code> exits nonzero on pending/unmapped/invalid dispositions.
+<code>flow_tck compare REPORT...</code> checks corpus digest/profile completeness and shared observations where
+expectations claim equivalence; it does not infer new equivalence for profile-specific outcomes.</p>
+<ul>
+<li>[ ] Walk every row in the migration matrix and every source-test inventory entry. Confirm the mapped
+  case asserts the behavior, not merely that a similarly named case exists.</li>
+<li>[ ] Require at least 90% of reviewed eligible JSON-observable behaviors in shared data; explain every
+  remainder. Report native-only counts and all-three versus runtime-pair sharing separately.</li>
+<li>[ ] Add deterministic generated topology/resume cases with a fixed seed and bounded small graphs.
+  Materialize concrete JSON cases before adapter execution so all engines receive the same input. Store
+  failing seeds and minimized cases; no random expected results or unreviewed goldens.</li>
+<li>[ ] Add metamorphic checks with explicit invariants: layout-only edits do not change content revision;
+  dictionary key order does not change JSON equality; serializing between completions preserves results;
+  priority ties retain declaration order; repeated Step versus Run agrees for browser-supported scenarios.</li>
+<li>[ ] Test harness sensitivity by mutating observation fields in a fake adapter: branch order, null/absent,
+  output alias, callback count, retry count, extra visit, and error phase must all produce failures.</li>
+<li>[ ] Review deviations for overly broad scopes. Every deviation identifies cases and a reason; no
+  wildcard exemption for all Python failures or all browser history.</li>
+<li>[ ] Remove redundant old semantic wrappers only after strict coverage passes; retain native tests named
+  in the matrix. Update contributor guidance: new engine behavior needs a TCK case plus native-only tests
+  where language mechanisms require them.</li>
+<li>[ ] Run full Java suite, full UI suite/typecheck, full Python suite/mypy/ruff, strict TCK, and interchange.</li>
+</ul>
+<p><strong>Gate:</strong> no pending/unmapped semantic behavior; no required xfail;
+the independent comparator catches seeded faults.
+Suggested commit: <code>test: complete cross-runtime semantic test migration</code>.</p>
+<h2 id="task-20-integrate-ci-distribution-testing-documentation-and-release-gates">Task 20: Integrate CI, distribution testing, documentation, and release gates</h2>
+<p><strong>Depends on:</strong> 19.
+<strong>Deliverable:</strong> independently installable Python distribution with reproducible verification.</p>
+<p><strong>Files:</strong>
+- Modify <code>.github/workflows/verify.yaml</code>, <code>build.sh</code>, <code>README.md</code>, <code>CONTRIBUTING.md</code>, <code>CLAUDE.md</code>.
+- Create <code>python/tests/test_installed_package.py</code>, <code>python/examples/pending_approval.py</code>.
+- Create <code>docs/user-guide/python-engine.md</code>, <code>docs/developer-guide/conformance-tck.md</code>.
+- Modify installation/building/architecture/current-contracts docs and <code>mkdocs.yml</code> navigation.
+- Create <code>.github/workflows/python-publish.yaml</code> only with reviewed release policy and authentication setup.</p>
+<p><strong>Interfaces:</strong> existing workflows retain current gates. New CI executes standalone tooling tests,
+Python version matrix, TCK profiles, cross-runtime resume, and installed-package smoke tests.</p>
+<ul>
+<li>[ ] Add Python 3.12/3.14 jobs running locked dependency sync, pytest, ruff, mypy, and distribution build.
+  Choose released setup actions and pin actual commit SHAs, matching repository style; do not fabricate SHAs.</li>
+<li>[ ] Add a cross-runtime TCK job provisioning existing Java/Node versions plus Python. Build adapters,
+  run profiles and interchange, upload JSON/JUnit reports on success and failure. Require matching corpus
+  digests before comparing results from different jobs. Make schema/inventory checks a required gate.</li>
+<li>[ ] Keep existing Java/UI/browser jobs. Browser adapter runs pure simulator code in Node; existing
+  Playwright contracts remain necessary for actual browser integration, rendering, and packaged consumers.</li>
+<li>[ ] Build wheel and sdist with <code>uv build --project python</code>; install the wheel into a clean environment
+  outside the source tree and execute the example plus a JSON round-trip/resume smoke test. Build/install
+  from sdist separately to detect missing files. Assert <code>py.typed</code> and license metadata are packaged.</li>
+<li>[ ] Installed-package tests assert the imported module path is inside the clean environment, not the
+  repository checkout. Core-only installation must not require rfc8785, test adapters, Java, or Node.</li>
+<li>[ ] Document Python executor registration, start/complete/persist loop, branch-addressed completion,
+  event correlation/timeouts/lookback, synchronous versus external async work, and error/listener policies.</li>
+<li>[ ] Document the portable EL dialect including <code>+=</code>, unsupported syntax, numeric boundaries, browser
+  differences, and the precise scope of Java/Python instance interchange.</li>
+<li>[ ] Document adding a TCK case, capabilities/deviations, adapter development, inventory rules, and report
+  interpretation. Add an executable Python example referenced from docs; verify the example in CI.</li>
+<li>[ ] Integrate Python/TCK into root developer commands without requiring publishing credentials. Python
+  publish workflow uses a dry-run/artifact build until package name ownership, trusted publishing, release
+  version mapping, and tag policy are configured by the maintainer. Actual publication is a separate action.</li>
+<li>[ ] Run the final verification matrix below and record actual output in the handoff completion report.</li>
+</ul>
+<p><strong>Gate:</strong> wheel and sdist work independently; all required profiles and existing CI checks pass.
+Suggested commit: <code>build: verify and package the Python Flow engine with shared TCK gates</code>.</p>
+<h2 id="2-final-verification-matrix">2. Final verification matrix</h2>
+<p>Run these from the specified directory. Bootstrap/install dependencies before verification; commands assume
+all tasks have been implemented. Do not claim these commands exist in the current repository before then.</p>
+<table>
+<thead>
+<tr>
+<th>Working directory</th>
+<th>Command</th>
+<th>Required evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine/</code></td>
+<td><code>./mvnw -B clean verify</code></td>
+<td>Existing and new Java tests pass</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npm ci</code></td>
+<td>Locked dependency installation</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npm test</code></td>
+<td>Existing and adapter Vitest suites pass</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npx tsc --noEmit</code></td>
+<td>Existing project typecheck passes</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npx tsc -p tsconfig.tck.json --noEmit</code></td>
+<td>Adapter typecheck passes</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npm run lint</code></td>
+<td>Existing and adapter lint passes</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npm run build</code></td>
+<td>Published UI library still builds</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npm run build:tck</code></td>
+<td>Node adapter bundle built</td>
+</tr>
+<tr>
+<td><code>ui/</code></td>
+<td><code>npm run test:browser</code></td>
+<td>Browser and packed consumer contracts pass</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv sync --project python --locked --extra document-tools</code></td>
+<td>Python environment reproducible</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project python pytest python/tests</code></td>
+<td>Python native tests pass</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project python mypy python/src python/tck_adapter</code></td>
+<td>Python typing passes</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project python ruff check python</code></td>
+<td>Python lint passes</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck pytest tools/tck/tests</code></td>
+<td>Independent harness verified</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck validate</code></td>
+<td>Corpus/schema/profile integrity</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck inventory --strict</code></td>
+<td>Complete migration accounting</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck run --adapter java --adapter python --adapter browser --strict --report-dir .tck/final</code></td>
+<td>All applicable cases pass</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck interchange --from java --to python --report-dir .tck/jp</code></td>
+<td>Java snapshots resume in Python</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck interchange --from python --to java --report-dir .tck/pj</code></td>
+<td>Python snapshots resume in Java</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck interchange --from java --to java --report-dir .tck/jj</code></td>
+<td>Java serialization control</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv run --project tools/tck python -m flow_tck interchange --from python --to python --report-dir .tck/pp</code></td>
+<td>Python serialization control</td>
+</tr>
+<tr>
+<td>repository root</td>
+<td><code>uv build --project python</code></td>
+<td>Wheel and sdist built</td>
+</tr>
+<tr>
+<td>clean temporary directory</td>
+<td>installed-package smoke tests from task 20</td>
+<td>Neither source tree nor optional extra masks packaging errors</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-definition-of-done">3. Definition of done</h2>
+<ul>
+<li>[ ] Native Python runtime supports every in-scope Java execution capability with the initial subset EL.</li>
+<li>[ ] Browser simulator remains compatible with its existing APIs and intentional semantics.</li>
+<li>[ ] TCK comparison is centralized; adapters execute inputs and cannot inspect expected results.</li>
+<li>[ ] Every required capability case passes and every not-applicable case has an explicit profile reason.</li>
+<li>[ ] Every existing semantic test has a reviewed disposition; shared coverage meets the design's target.</li>
+<li>[ ] Cross-runtime resume passes both directions for the portable contract, including nanosecond wire data.</li>
+<li>[ ] Runtime core installs without third-party dependencies; document tools work with the optional extra.</li>
+<li>[ ] Native ownership, cache/concurrency, exception-boundary, and real-browser tests remain in place.</li>
+<li>[ ] Full verification matrix passes with reports tied to code revision and corpus digest.</li>
+<li>[ ] Documentation and executable examples explain limits accurately; no full Jakarta EL parity claim.</li>
+</ul>
+<h2 id="4-copyable-handoff-prompt">4. Copyable handoff prompt</h2>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Implement the Python Flow engine and shared TCK in this repository.
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Read these documents first:
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>1. docs/superpowers/specs/2026-12-14-python-engine-tck-design.md
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>2. docs/superpowers/plans/2026-12-14-python-engine-tck.md
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>3. docs/superpowers/plans/2026-12-14-python-engine-tck-migration.md
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>The inspected baseline is 249d646e95cc9b75debbcdabcb03f895c9482537. Inspect intervening
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>changes and repository instructions before editing. Follow the task dependency graph.
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>Python initially implements the browser-supported EL dialect, including concatenation.
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Do not expand the browser into a production runtime or replace Java's Jakarta EL.
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Use shared expected cases and the independent TCK runner as the behavioral contract.
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Retain native tests for language-specific mechanisms. No silent skips, weakened assertions,
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>unreviewed generated goldens, or adapter implementations of engine algorithms.
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>Implement one reviewable task at a time, keeping task checkboxes and migration accounting
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>current. Provide the per-task completion report and actual verification evidence.
+</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>If using multiple agents, assign exclusive file ownership according to the plan and keep
+</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>one coordinator responsible for contract changes and integration.
+</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>
+</span><span id="__span-11-22"><a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>Do not publish artifacts or push changes without explicit authorization. Stop and report
+</span><span id="__span-11-23"><a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>genuine specification contradictions with source evidence and a minimal reproducer.
+</span></code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Apitomy/apitomy-flow" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

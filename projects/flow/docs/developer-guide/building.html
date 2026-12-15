@@ -682,6 +682,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../user-guide/python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../user-guide/node-executors.html" class="md-nav__link">
         
   
@@ -1099,7 +1127,29 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="UI Only">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-engine-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python Engine Only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conformance-tck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conformance TCK
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conformance TCK">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1181,6 +1231,34 @@
     
   
     Engine Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
   
 
     
@@ -1353,7 +1431,29 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="UI Only">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-engine-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python Engine Only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conformance-tck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conformance TCK
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conformance TCK">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1409,19 +1509,22 @@
 <li>Java 21+</li>
 <li>Maven 3.9+</li>
 <li>Node.js 22+</li>
+<li><a href="https://docs.astral.sh/uv/">uv</a> (provisions Python 3.12+ for the Python engine and TCK tooling)</li>
 </ul>
 <h2 id="full-build">Full Build</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./build.sh
 </span></code></pre></div>
-<p>This builds both the engine and the UI in sequence:</p>
+<p>This builds and checks every component in sequence:</p>
 <ol>
 <li><strong>Engine</strong>: <code>mvn clean install</code> — compiles, runs tests, installs to local Maven repo</li>
 <li><strong>UI</strong>: <code>npm install</code>, <code>npm run lint</code>, <code>npm run build</code> — installs deps, lints, builds the library</li>
+<li><strong>Python</strong>: locked <code>uv sync</code>, ruff, mypy, pytest, and <code>uv build</code> (wheel and sdist)</li>
+<li><strong>TCK</strong>: corpus validation, strict inventory, adapter preparation, and a strict run of all three adapters</li>
 </ol>
 <p>The script does not run Vitest or Playwright. Run those explicitly as shown below.</p>
 <p>The script exits immediately on any failure (<code>set -euo pipefail</code>).</p>
 <h2 id="engine-only">Engine Only</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>engine
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>engine-java
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mvn<span class="w"> </span>clean<span class="w"> </span>install
 </span></code></pre></div>
 <p>Runs the JUnit 5 suite covering execution, validation, ownership, errors, and event correlation.</p>
@@ -1433,9 +1536,21 @@
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>npx<span class="w"> </span>tsc<span class="w"> </span>--noEmit<span class="w">    </span><span class="c1"># Application/test source typecheck</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>npm<span class="w"> </span>run<span class="w"> </span>build<span class="w">      </span><span class="c1"># TypeScript type checking + Vite library build</span>
 </span></code></pre></div>
+<h2 id="python-engine-only">Python Engine Only</h2>
+<p>From the repository root:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>document-tools
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>pytest<span class="w"> </span>engine-python/tests
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>mypy<span class="w"> </span>engine-python/src<span class="w"> </span>engine-python/tck_adapter<span class="w"> </span>engine-python/examples
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>engine-python
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>uv<span class="w"> </span>build<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w">      </span><span class="c1"># wheel and sdist in engine-python/dist/</span>
+</span></code></pre></div>
+<p><code>engine-python/tests/test_installed_package.py</code> builds the wheel and sdist, installs each core-only into a clean
+virtual environment outside the checkout, and runs a resume smoke test plus <code>engine-python/examples/</code>.</p>
+<h2 id="conformance-tck">Conformance TCK</h2>
+<p>See <a href="conformance-tck.html">Conformance TCK</a> for adapter preparation, <code>flow_tck</code> commands, and reports.</p>
 <h3 id="ui-dev-server">UI Dev Server</h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>ui
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>npm<span class="w"> </span>run<span class="w"> </span>dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>ui
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>npm<span class="w"> </span>run<span class="w"> </span>dev
 </span></code></pre></div>
 <p>Starts the Vite dev server at <strong>http://localhost:5173</strong> with selectable sample scenarios:</p>
 <ul>
@@ -1447,21 +1562,29 @@
 checks, and the real-browser packed-consumer suite. Test counts come from runner output rather than this
 guide.</p>
 <h2 id="project-structure">Project Structure</h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>apitomy-flow/
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  build.sh                     Full build script
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  serve-docs.sh                Local MkDocs server
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  engine/                      Java workflow engine
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    pom.xml
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    src/main/java/             Source code
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    src/test/java/             JUnit 5 tests
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  ui/                          React visual editor
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    package.json
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    vite.config.ts
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    eslint.config.js
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    src/                       Source code
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    src/validation/*.test.ts   Vitest tests
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  docs/                        MkDocs documentation
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  .github/workflows/           CI/CD pipelines
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>apitomy-flow/
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  build.sh                     Full build script
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  serve-docs.sh                Local MkDocs server
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  engine-java/                 Java workflow engine
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    pom.xml
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    src/main/java/             Source code
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    src/test/java/             JUnit 5 tests
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  ui/                          React visual editor
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    package.json
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    vite.config.ts
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    eslint.config.js
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    src/                       Source code
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    src/validation/*.test.ts   Vitest tests
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  engine-python/               Python engine (apitomy-flow)
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    pyproject.toml, uv.lock
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    src/apitomy_flow/          Source code
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    tck_adapter/               Test-only TCK adapter (not packaged)
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>    tests/                     pytest tests
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    examples/                  Executable examples verified in CI
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  conformance/tck/v1/          Shared TCK corpus, schemas, profiles, deviations
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  tools/tck/                   Independent TCK runner (flow_tck)
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  docs/                        MkDocs documentation
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>  .github/workflows/           CI/CD pipelines
 </span></code></pre></div>
 
 

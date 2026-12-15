@@ -544,6 +544,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#engine-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engine (Python)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#visual-editor-react" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -779,6 +790,34 @@
     
   
     Engine Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
   
 
     
@@ -1196,6 +1235,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../developer-guide/conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../developer-guide/indexed-architecture.html" class="md-nav__link">
         
   
@@ -1335,6 +1402,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#engine-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engine (Python)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#visual-editor-react" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1412,9 +1490,17 @@ branch, not a guarantee that pending changes are in the latest release. See
 </ul>
 <p>The engine is a pure Java library. It works in any Java application — Quarkus, Spring, standalone,
 or otherwise.</p>
+<h2 id="engine-python">Engine (Python)</h2>
+<p>The Python engine runs the same workflow definitions and instance JSON with the browser-compatible EL subset:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>apitomy-flow<span class="w">                    </span><span class="c1"># runtime core, no third-party dependencies</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"apitomy-flow[document-tools]"</span><span class="w">  </span><span class="c1"># optional RFC 8785 revisions and change sets</span>
+</span></code></pre></div>
+<p>Requires Python 3.12+. The distribution is not yet published to PyPI; until it is, build it with
+<code>uv build --project engine-python</code> and install the wheel from <code>engine-python/dist/</code>. See
+<a href="../user-guide/python-engine.html">Python Engine</a>.</p>
 <h2 id="visual-editor-react">Visual Editor (React)</h2>
 <p>Install the UI component library:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>npm<span class="w"> </span>install<span class="w"> </span>@apitomy/flow-ui
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>npm<span class="w"> </span>install<span class="w"> </span>@apitomy/flow-ui
 </span></code></pre></div>
 <h3 id="peer-dependencies">Peer Dependencies</h3>
 <p>The visual editor requires:</p>
@@ -1427,16 +1513,17 @@ or otherwise.</p>
 <li><code>@patternfly/patternfly</code> 6+</li>
 </ul>
 <p>Import the required CSS in your application entry point:</p>
-<div class="language-typescript highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@patternfly/patternfly/patternfly.css'</span><span class="p">;</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@xyflow/react/dist/style.css'</span><span class="p">;</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui/style.css'</span><span class="p">;</span>
+<div class="language-typescript highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@patternfly/patternfly/patternfly.css'</span><span class="p">;</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@xyflow/react/dist/style.css'</span><span class="p">;</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui/style.css'</span><span class="p">;</span>
 </span></code></pre></div>
 <h2 id="building-from-source">Building from Source</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:Apitomy/apitomy-flow.git
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>apitomy-flow
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>./build.sh
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:Apitomy/apitomy-flow.git
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">cd</span><span class="w"> </span>apitomy-flow
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>./build.sh
 </span></code></pre></div>
-<p>This builds both the engine (<code>engine/</code>) and the UI (<code>ui/</code>). See
+<p>This builds the Java engine (<code>engine-java/</code>), the UI (<code>ui/</code>) and the Python engine (<code>engine-python/</code>), then runs the
+conformance TCK. See
 <a href="../developer-guide/building.html">Building</a> for details.</p>
 
 

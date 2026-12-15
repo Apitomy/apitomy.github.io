@@ -1,0 +1,2165 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight visual workflow engine for long-running project lifecycles">
+      
+      
+        <meta name="author" content="Apitomy">
+      
+      
+        <link rel="canonical" href="https://www.apitomy.io/projects/flow/docs/superpowers/specs/2026-12-14-python-engine-tck-design.html">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Python Flow engine and shared TCK design - Apitomy Flow</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../theme/css/project-colors.css">
+    
+      <link rel="stylesheet" href="../../theme/css/apitomy-base.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#python-flow-engine-and-shared-tck-design" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+<div class="apitomy-masthead">
+    <div class="apitomy-masthead-inner">
+        <a href="https://www.apitomy.io/" class="apitomy-masthead-logo">Apitomy</a>
+        <nav class="apitomy-masthead-nav">
+            <a href="https://www.apitomy.io/#projects">Projects</a>
+            <a href="https://www.apitomy.io/blog/">Blog</a>
+            <a href="https://github.com/Apitomy" class="apitomy-masthead-github" aria-label="GitHub">
+                <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+        </nav>
+    </div>
+</div>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="Apitomy Flow" class="md-header__button md-logo" aria-label="Apitomy Flow" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Apitomy Flow
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Python Flow engine and shared TCK design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Apitomy/apitomy-flow" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Apitomy/apitomy-flow
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation.html" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user-guide/current-contracts.html" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer-guide/building.html" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Apitomy Flow" class="md-nav__button md-logo" aria-label="Apitomy Flow" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Apitomy Flow
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Apitomy/apitomy-flow" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Apitomy/apitomy-flow
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quick-start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/current-contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Current Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/workflow-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/typed-configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typed Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/engine-usage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/node-executors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Node Executors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/event-correlation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Event Correlation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/error-handling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/validation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/visual-editor.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual Editor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/workflow-viewer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Viewer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/workflow-diff.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Diff Viewer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/ai-assisted-editing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-assisted editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/parallel-fork-join.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel Fork/Join
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/building.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/engine-errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/indexed-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexed Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/documentation-checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/contributing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-goal-and-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Goal and scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Global constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-source-authority-and-important-discoveries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Source authority and important discoveries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-compatibility-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Compatibility profiles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Compatibility profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#expression-numeric-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expression numeric boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-tck-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. TCK architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. TCK architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-one-corpus-and-one-assertion-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 One corpus and one assertion implementation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-adapter-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Adapter transport
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-program-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Program commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-scripted-hosts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Scripted hosts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-observations-and-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Observations and comparison
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-deviations-exclusions-and-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Deviations, exclusions, and coverage
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-python-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Python architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Python architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Modules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-data-and-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Data and time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-public-api-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Public API shape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-execution-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Execution invariants
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-wire-interoperability-and-document-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Wire interoperability and document tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-delivery-and-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Delivery and review
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="python-flow-engine-and-shared-tck-design">Python Flow engine and shared TCK design</h1>
+<p><strong>Status:</strong> implementation-handoff design; no engine implementation is included in this change.</p>
+<p><strong>Companion plan:</strong> <a href="../plans/2026-12-14-python-engine-tck.html">implementation plan</a>.</p>
+<p><strong>Inspected baseline:</strong> <code>249d646e95cc9b75debbcdabcb03f895c9482537</code>, on December 14, 2026.
+Executors must inspect intervening changes before using this document as an implementation specification.</p>
+<h2 id="1-goal-and-scope">1. Goal and scope</h2>
+<p>Build a native, embeddable Python Flow engine and a language-neutral technology compatibility kit (TCK).
+The TCK owns behavioral examples and expected results for Java, Python, and browser simulation. Small native
+adapters execute operations; a single independent runner evaluates shared assertions.</p>
+<p>Python implements the current Java engine's execution model, with expressions initially matching the
+browser's supported dialect. Existing Java and browser behavior must remain intact unless a separately
+reviewed bug fix deliberately changes it. The implementation also ports content revisions and change sets
+as an optional Python document-tools extra, after the runtime is working.</p>
+<p>The following are requirements, not optional stretch goals:</p>
+<ul>
+<li>All six node kinds, structured fork/join, branch-addressed completion, cancellation, and budgets.</li>
+<li>Synchronous host executors, pending actions, recovery, and ordered lifecycle listeners.</li>
+<li>Event matching, explicit correlation keys, lookback metadata, and receive-event timeout delivery.</li>
+<li>Typed configuration views, validation, introspection, human-task titles/body templates, and history inputs.</li>
+<li>Owned JSON snapshots and interoperable workflow definitions.</li>
+<li>Same-engine serialization/resume and Java/Python cross-engine resume for the portable JSON contract.</li>
+<li>Shared positive and negative expression tests, including unsupported-dialect classification.</li>
+<li>Migration accounting for existing semantic tests, with no silent loss of coverage.</li>
+<li>Distribution builds, installed-package tests, CI, and host integration documentation.</li>
+</ul>
+<p>Browser simulation remains a simulator. It does not gain a production executor, scheduler, persistence layer,
+or recovery-handler API as a prerequisite for this work. Shared tests are maximized by capability, rather
+than making every implementation claim every capability.</p>
+<h2 id="2-global-constraints">2. Global constraints</h2>
+<ul>
+<li>Python minimum version: 3.12.</li>
+<li>Python CI versions: 3.12 and 3.14.</li>
+<li>Python distribution name: <code>apitomy-flow</code>; import package: <code>apitomy_flow</code>.</li>
+<li>Python project directory: <code>python/</code>; independent TCK tooling directory: <code>tools/tck/</code>.</li>
+<li>Python runtime core has no third-party dependencies.</li>
+<li>Optional Python extra <code>document-tools</code> supplies RFC 8785 canonicalization through <code>rfc8785</code>.</li>
+<li>Python development uses <code>uv</code>, <code>pytest</code>, <code>ruff</code>, <code>mypy</code>, and <code>build</code>; commit project lockfiles.</li>
+<li>TCK tooling uses Python 3.12+, <code>pytest</code>, and <code>jsonschema</code>; it never imports the Python engine.</li>
+<li>Keep Java's current source compatibility, dependency management, and public API contracts.</li>
+<li>Keep browser simulation's public API and existing Step/Run behavior.</li>
+<li>JSON field names and enum wire values retain the current camelCase/lowercase-hyphenated spellings.</li>
+<li>Python public methods use snake_case; classes use PascalCase; local variables use camelCase.</li>
+<li>Public Python APIs have docstrings and explicit type annotations; indentation is four spaces.</li>
+<li>Markdown prose wraps at 110 characters; tables and structured code examples may exceed that width.</li>
+<li>Catch host <code>Exception</code>, not Python <code>BaseException</code>; do not swallow process interruption or exit.</li>
+<li>No runtime dependency on Java, Node, a service, or generated Java/Python source translations.</li>
+<li>No real sleeps or timing-sensitive assertions in semantic compatibility tests.</li>
+<li>Do not commit, push, publish, or create PRs unless the executing user's instructions authorize them.</li>
+</ul>
+<h2 id="3-source-authority-and-important-discoveries">3. Source authority and important discoveries</h2>
+<p>Read these sources before implementing the corresponding behavior:</p>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Authoritative existing sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lifecycle and queue</td>
+<td><code>engine/src/main/java/io/apitomy/flow/engine/WorkflowEngine.java</code></td>
+</tr>
+<tr>
+<td>Inputs, result validation, output mapping</td>
+<td><code>engine/src/main/java/io/apitomy/flow/engine/NodeValueResolver.java</code></td>
+</tr>
+<tr>
+<td>Recovery decisions</td>
+<td><code>engine/src/main/java/io/apitomy/flow/engine/RecoveryPolicy.java</code></td>
+</tr>
+<tr>
+<td>Topology</td>
+<td>Java <code>ParallelRegions.java</code>; <code>ui/src/simulation/parallelRegions.ts</code></td>
+</tr>
+<tr>
+<td>Shape and semantics</td>
+<td>Java <code>WorkflowShape.java</code>, <code>WorkflowValidator.java</code>; <code>ui/src/validation/</code></td>
+</tr>
+<tr>
+<td>Expression dialect</td>
+<td><code>ui/src/simulation/elEvaluator.ts</code>, its tests, and <code>conformance/expressions.json</code></td>
+</tr>
+<tr>
+<td>Template parsing</td>
+<td>Java <code>TextTemplate.java</code>; <code>ui/src/simulation/textTemplate.ts</code></td>
+</tr>
+<tr>
+<td>Runtime wire</td>
+<td>Java model records and Jackson annotations; <code>ui/src/types/instance.ts</code></td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td><code>engine/OWNERSHIP.md</code>, <code>JsonSnapshots.java</code>, ownership tests</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>NodeConfig.java</code>, <code>conformance/config-v1.json</code>, <code>conformance/config-invalid-v1.json</code></td>
+</tr>
+<tr>
+<td>Document tools</td>
+<td>Java <code>changeset/</code>; <code>ui/src/changeset/</code>; existing shared vectors</td>
+</tr>
+<tr>
+<td>Current guarantees</td>
+<td><code>conformance/README.md</code>, <code>docs/developer-guide/engine-errors.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>Specific traps at the inspected baseline:</p>
+<ol>
+<li><code>conformance/README.md</code> still describes concatenation as unsupported, but <code>+=</code> is supported by the
+   browser evaluator and current fixtures. Code and executable cases take precedence over stale prose.</li>
+<li>Browser startup applies missing start-input defaults. Java validates required inputs but does not apply
+   those defaults. Python initially follows Java runtime behavior; encode the browser difference.</li>
+<li>Browser WAIT nodes advance immediately; Java/Python WAIT nodes park. Browser ACTION nodes always park.</li>
+<li>Existing budget fixtures deliberately substitute browser WAIT nodes for Java synchronous ACTION nodes.
+   Preserve and label this transformation; it is not identical-workflow conformance.</li>
+<li><code>SimState</code> is not <code>WorkflowInstance</code>. Do not deserialize one as the other.</li>
+<li>Empty receive-event output mappings merge no event data. An older <code>NodeConfig</code> comment suggests a flat
+   merge, but <code>NodeValueResolver.mergeOutput</code> and its tests establish the actual contract.</li>
+<li>Receive-event timeouts and correlation keys exist in current code and must not be omitted from the port.</li>
+<li>A timeout API identifies a node, not a durable activation token. It cannot distinguish an old timer
+   from a new activation after a loop re-enters the same node; the host owns stale-delivery protection.</li>
+<li>Human-task required-output metadata does not imply the runtime enforces it like ACTION required outputs.
+   Preserve actual Java behavior; do not add stricter Python validation accidentally.</li>
+<li>Optional history fields, terminal cursors, and callbacks have nuanced defaults. Source comments alone
+    are insufficient; characterize them with Java observations and hand-reviewed expected results.</li>
+</ol>
+<h2 id="4-compatibility-profiles">4. Compatibility profiles</h2>
+<p>Profiles are immutable, versioned contract declarations in <code>conformance/tck/v1/profiles.json</code>. They are not
+adapter-controlled skip lists. The runner verifies each adapter's declared capabilities against this file.</p>
+<p>Implementation profile IDs are <code>java-runtime-v1</code>, <code>python-runtime-v1</code>, and <code>browser-simulation-v1</code>.
+The table below lists their capabilities; case <code>requires</code> lists capability IDs, while variant <code>profiles</code>
+lists implementation profile IDs. Required capabilities form a conjunction, not an alternative list.</p>
+<table>
+<thead>
+<tr>
+<th>Profile/capability</th>
+<th>Java</th>
+<th>Python</th>
+<th>Browser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>definition-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>expression-common-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>expression-subset-v1</code></td>
+<td>Not required</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>expression-jakarta-v1</code></td>
+<td>Required</td>
+<td>Unsupported</td>
+<td>Unsupported</td>
+</tr>
+<tr>
+<td><code>template-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Required, explicit rendering differences</td>
+</tr>
+<tr>
+<td><code>validation-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Required, explicit existing differences</td>
+</tr>
+<tr>
+<td><code>routing-pending-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>parallel-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>simulation-step-v1</code></td>
+<td>Not applicable</td>
+<td>Not applicable</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>runtime-host-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td><code>runtime-recovery-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td><code>runtime-events-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td><code>runtime-wire-v1</code></td>
+<td>Required</td>
+<td>Required</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td><code>document-tools-v1</code></td>
+<td>Required</td>
+<td>Required with extra installed</td>
+<td>Required</td>
+</tr>
+</tbody>
+</table>
+<p><code>expression-common-v1</code> covers values confirmed equivalent across all three. <code>expression-subset-v1</code> pins
+browser/Python parsing, coercion, and evaluation, including known Java differences. A common fixture can
+also exercise the subset profile; do not duplicate its source data.</p>
+<p>Unsupported EL examples are executable negative tests in Python/browser, not skipped tests. Java evaluates
+their positive Jakarta expectations. Syntax classification is conservative: <code>unsupported</code> does not certify
+valid Jakarta EL. Python uses browser-style validation warnings for unsupported expression syntax and
+throws a distinct expression error when evaluation is attempted. Preserve each call site's existing failure
+policy: routing/input failures enter recovery, event matching returns false, and presentation falls back.</p>
+<p>Put cross-dialect rejection cases under the common capability with profile-specific assertions; do not
+require <code>expression-jakarta-v1</code> on a case that must exercise Python/browser rejection. Java reports parse
+validity, not the browser's supported/unsupported classifier; normalize valid Java syntax to <code>supported</code>
+and malformed Java syntax to <code>invalid</code>, with profile variants for conservative subset classification.</p>
+<h3 id="expression-numeric-boundary">Expression numeric boundary</h3>
+<p>The initial Python evaluator deliberately implements browser semantics, not Python truthiness or arithmetic.
+Use explicit coercion helpers and binary64 arithmetic for expressions. Distinguish booleans from numbers;
+in Python, <code>bool</code> is an <code>int</code> subclass. JavaScript-style remainder differs from Python <code>%</code> for negatives.
+Zero division, non-finite values, object identity, numeric string coercion, string formatting, and Unicode
+comparison require explicit subset cases rather than an assumption of universal Jakarta equivalence.</p>
+<p>Portable persisted context contains finite JSON numbers; the common all-engine corpus uses safe integers
+and agreed finite results. Standalone expression observations can encode NaN and infinities with typed
+result tags. Do not silently serialize them as JSON null. Large-integer/native-object behavior remains
+outside the cross-engine guarantee and receives explicit profile documentation.</p>
+<p>Use the browser's ASCII identifier restriction initially, while accepting Unicode quoted keys and strings.
+Do not use Python <code>eval</code>, <code>exec</code>, arbitrary attribute access, or calls into host objects to implement EL.
+Java retains full EL; this project does not remove or replace it.</p>
+<h2 id="5-tck-architecture">5. TCK architecture</h2>
+<h3 id="51-one-corpus-and-one-assertion-implementation">5.1 One corpus and one assertion implementation</h3>
+<p>Keep the current <code>conformance/*.json</code> files readable by existing tests while migrating. Add a versioned
+directory:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>conformance/tck/v1/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    README.md
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    case.schema.json
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    protocol.schema.json
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    manifest.json
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    profiles.json
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    deviations.json
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    migration-map.json
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    cases/
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        expressions.json
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        templates.json
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        definitions.json
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        validation.json
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        topology.json
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        lifecycle.json
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        actions.json
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        parallel.json
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        recovery.json
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        events.json
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        introspection.json
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        history.json
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        budgets.json
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        serialization.json
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        document-tools.json
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    harness-cases/
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        assertions.json
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        protocol.json
+</span></code></pre></div>
+<p>All paths are relative to the repository root unless the file explicitly documents another base.
+<code>manifest.json</code> lists every case file, schema version, stable case ID, and required coverage category.
+Each case declares capabilities and contains inputs, operations, and hand-authored expectations. IDs are
+semantic names such as <code>runtime.recovery.routing-retry-does-not-reexecute</code>, never array indexes.</p>
+<p>The runner lives in <code>tools/tck/src/flow_tck/</code>. It loads and validates cases, selects profile expectations,
+starts adapters, compares observations, and writes machine-readable and human-readable results. It does not
+import engine packages, reproduce routing algorithms, or derive expectations from the implementation under
+test. There is no shared executable engine implementation hidden inside the harness.</p>
+<h3 id="52-adapter-transport">5.2 Adapter transport</h3>
+<p>Adapters are test-only JSON Lines subprocesses. Each input line receives exactly one response line. Stdout
+contains protocol JSON only; diagnostics go to stderr. Protocol version is <code>1</code>.</p>
+<p>Requests have <code>protocolVersion</code>, <code>requestId</code>, and <code>operation</code>. Supported operations are:</p>
+<ul>
+<li><code>describe</code>: identify adapter, implementation revision, protocol version, and capabilities.</li>
+<li><code>execute</code>: execute a complete case program with no expected values in the request.</li>
+<li><code>export</code>: execute a prefix and return the unnormalized runtime instance wire document.</li>
+<li><code>import</code>: deserialize supplied runtime wire and execute a suffix using supplied host scripts.</li>
+</ul>
+<p>Each execute request is isolated: new engine, executor counters, listener registrations, and recovery
+scripts. Reusing the subprocess must not leak data between requests. Responses echo request IDs and contain
+either observations or a protocol error. An expected engine exception is an observation, not a protocol error.
+Adapter crashes, malformed output, timeouts, unknown fields/operations, and missing observations fail the run.</p>
+<p>Default request timeout is 30 seconds, configurable only in runner invocation. The runner kills the child
+process group on timeout and reports stderr and the case ID. Limit transport output to 16 MiB per response;
+oversized output fails clearly. This prevents a broken adapter from hanging CI or corrupting report streams.</p>
+<h3 id="53-program-commands">5.3 Program commands</h3>
+<p>Case programs use a finite command vocabulary, not embedded language code:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Inputs</th>
+<th>Observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expression</code></td>
+<td>source, context, optional event</td>
+<td>classification, typed value or error, strict condition</td>
+</tr>
+<tr>
+<td><code>template</code></td>
+<td>source, context</td>
+<td>classification, parsed segments, rendered text or error</td>
+</tr>
+<tr>
+<td><code>validate</code></td>
+<td>workflow JSON</td>
+<td>problem code/severity/node/edge/field tuples</td>
+</tr>
+<tr>
+<td><code>definitionRoundTrip</code></td>
+<td>workflow JSON</td>
+<td>exported JSON, boundary error if any</td>
+</tr>
+<tr>
+<td><code>topology</code></td>
+<td>workflow JSON</td>
+<td>ordered forks/joins/arrivals and structural problems</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>workflow, context, instanceId</td>
+<td>normalized checkpoint</td>
+</tr>
+<tr>
+<td><code>complete</code></td>
+<td>nodeId or sole-node selection, result</td>
+<td>checkpoint or call error</td>
+</tr>
+<tr>
+<td><code>cancel</code></td>
+<td>none</td>
+<td>checkpoint</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>nodeId</td>
+<td>checkpoint or call error</td>
+</tr>
+<tr>
+<td><code>matchesEvent</code></td>
+<td>optional nodeId, event</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>eventKey</code></td>
+<td>nodeId, event</td>
+<td>string or null</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td>kind, optional nodeId</td>
+<td>typed introspection result or null/error</td>
+</tr>
+<tr>
+<td><code>roundTrip</code></td>
+<td>none</td>
+<td>same-engine restored checkpoint</td>
+</tr>
+<tr>
+<td><code>step</code> / <code>run</code></td>
+<td>none</td>
+<td>browser checkpoint</td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>raw workflow JSON</td>
+<td>revision hash</td>
+</tr>
+<tr>
+<td><code>applyChanges</code></td>
+<td>raw workflow JSON, change set</td>
+<td>result/error and resulting document</td>
+</tr>
+</tbody>
+</table>
+<p>The runner statically verifies command/capability compatibility. A browser adapter cannot synthesize a
+runtime result for a capability it does not implement. Runtime <code>start</code> advances to quiescence; browser
+<code>start</code> calls start plus run for shared routing cases. Browser step-specific cases explicitly request
+<code>executionMode: "step"</code>, preserving the initial running state and subsequent Step commands.</p>
+<h3 id="54-scripted-hosts">5.4 Scripted hosts</h3>
+<p>Only Java/Python adapters install scripted executors and recovery handlers. A case's <code>host</code> object contains:</p>
+<ul>
+<li><code>executors</code>: action-type keys, each with an ordered <code>responses</code> array and optional <code>repeatLast</code>.</li>
+<li>Executor response variants: <code>{kind: "result", status, output}</code>, <code>{kind: "throw", message}</code>, and
+  <code>{kind: "malformed", form}</code>. Forms are <code>nullResult</code>, <code>nullStatus</code>, and <code>nonStringOutputKey</code>.</li>
+<li><code>provider</code>: optional per-action lookup response scripts, with <code>executor</code>, <code>missing</code>, or <code>throw</code> variants.</li>
+<li><code>recovery</code>: ordered responses with <code>kind: "resolution"</code>, action and optional targetNodeId; <code>throw</code>;
+  or <code>malformed</code> forms <code>nullResolution</code>, <code>nullAction</code>, <code>unexpectedTarget</code>, <code>missingTarget</code>, <code>startTarget</code>.</li>
+<li><code>listeners</code>: ordered named observers, optionally throwing on a named callback.</li>
+</ul>
+<p>Script exhaustion is a harness error, not a fabricated FAILED result. Catch and report harness errors at
+the adapter boundary even if the engine catches the executor exception. Assert all scripted responses
+were consumed unless the case explicitly lists an expected unused suffix. This detects unexpected work.</p>
+<p>Adapters record actual executor calls, resolved inputs, recovery diagnostics, and listener observations.
+Never read expected output while executing a host script. Malformed values such as a non-string map key
+are constructed natively from the named variant; JSON cannot represent them directly.</p>
+<h3 id="55-observations-and-comparison">5.5 Observations and comparison</h3>
+<p>Observations are ordered by command ID. Runtime checkpoints can expose:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nt">"commandId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"park"</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"waiting"</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">        </span><span class="nt">"currentNodeId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"approve"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="nt">"activeBranches"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"branchId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"root"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nodeId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"approve"</span><span class="p">}],</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="nt">"joinArrivals"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="nt">"history"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">            </span><span class="p">{</span><span class="nt">"nodeId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"start"</span><span class="p">,</span><span class="w"> </span><span class="nt">"branchId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"root"</span><span class="p">,</span><span class="w"> </span><span class="nt">"completed"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">            </span><span class="p">{</span><span class="nt">"nodeId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"approve"</span><span class="p">,</span><span class="w"> </span><span class="nt">"branchId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"root"</span><span class="p">,</span><span class="w"> </span><span class="nt">"completed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="p">]</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="nt">"executorCalls"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nt">"recoveryCalls"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="nt">"callbacks"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Normalize browser <code>blocked</code> to contract <code>waiting</code>, but do not normalize away genuine state differences.
+Normalize missing optional fields to null only at explicitly listed model paths; never globally normalize
+context/config keys. Preserve array order, branch identity, join arrival order, and repeated history visits.
+Timestamps become presence/completion flags in behavioral checkpoints. Wire tests preserve timestamp text
+and precision. Do not compare random UUIDs when a case has not supplied an instance ID.</p>
+<p>Assertions use JSON Pointer paths with explicit operators: <code>equals</code>, <code>containsFields</code>, <code>absent</code>, <code>present</code>,
+<code>matchesPattern</code>, and <code>length</code>. <code>equals</code> is recursively type-aware: true is not 1, arrays are ordered, object
+key order is ignored, and finite JSON 1 and 1.0 are equal. <code>containsFields</code> is opt-in for documented wire
+normalization only; it is not the default for state, context, or history. <code>absent</code> differs from null.
+No arbitrary assertion expressions or executable fixture code are permitted.</p>
+<p>Errors normalize to category plus available phase/nodeId/edgeId/expression/field. Java exception class names
+and Python class names need not match. Human-readable failureReason text is not a stable cross-language
+contract. When a budget lacks a structured public code, assert failure status, retained state, and a narrow
+message fragment rather than inventing a runtime error code from the expected case.</p>
+<p>Standalone expression values use a tagged envelope: <code>json</code> with a JSON value, or <code>nonFinite</code> with one of
+<code>NaN</code>, <code>Infinity</code>, <code>-Infinity</code>. This envelope belongs to the TCK, never to workflow persistence.</p>
+<h3 id="56-deviations-exclusions-and-coverage">5.6 Deviations, exclusions, and coverage</h3>
+<p>Every case is either executed or reported not applicable with a profile reason. No catch-and-skip behavior.
+An adapter cannot remove a capability to make a failing test disappear. A profile-specific expected result
+must reference a <code>deviationId</code> in <code>deviations.json</code>, with rationale, source evidence, affected case IDs, and
+whether the difference is intentional or a tracked defect. No xfail for required behavior at completion.</p>
+<p><code>migration-map.json</code> maps each existing semantic test method/test title to shared case IDs or a justified
+native-only category. Splitting one old test into several cases and mapping duplicate tests to one case are
+both valid. The source-test inventory and coverage report must reveal unmapped and deleted tests.</p>
+<p>Release gates:</p>
+<ul>
+<li>100% of required profile cases execute and pass for each implementation.</li>
+<li>100% of inventoried semantic tests have a migration disposition.</li>
+<li>At least 90% of eligible JSON-observable semantic behaviors are backed by shared fixtures, measured from
+  the reviewed inventory; every remainder has a specific reason. Count behaviors, not generated test rows.</li>
+<li>Every runtime capability has positive, failure, and resume coverage where those concepts apply.</li>
+<li>Report all-three sharing separately from Java/Python sharing; do not inflate all-three coverage.</li>
+<li>Retain native ownership, exception identity, cache/concurrency, browser UI, and package integration tests.</li>
+</ul>
+<h2 id="6-python-architecture">6. Python architecture</h2>
+<h3 id="61-modules">6.1 Modules</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python/src/apitomy_flow/
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    __init__.py             # deliberate public exports
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    py.typed
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    model.py                # workflow, node, edge, instance, history, enums
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    config.py               # typed lossless config views and field metadata
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    snapshots.py            # recursive ownership, immutable maps/lists, thawing
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    serialization.py        # explicit workflow/instance JSON codecs
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    temporal.py             # nanosecond Instant/Duration and EventLookback
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    graph.py                # immutable adjacency/index, stable priority ordering
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    topology.py             # fork/join analysis and diagnostics
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    expressions/
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        __init__.py         # evaluator public API
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        lexer.py            # tokens and unsupported syntax recognition
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        parser.py           # immutable AST and full-input parsing
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        coercion.py         # explicit browser-compatible scalar operations
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        evaluator.py        # lazy evaluation over JSON scope
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        templates.py        # template segments, classification, rendering
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    validation/
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        __init__.py
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>        shape.py            # raw shape diagnostics before typed traversal
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        semantic.py         # graph/config/expression validation phases
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    spi.py                  # result/context/protocols/registration
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    errors.py               # structured phases and public exceptions
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    values.py               # input/output validation and mapping
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    recovery.py             # recovery response policy only
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    info.py                 # parked-node info records and resolution helpers
+</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    events.py               # correlation/key/timeout metadata helpers
+</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    driver.py               # call-local queue, branch movement, budget accounting
+</span><span id="__span-2-29"><a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    engine.py               # public lifecycle API and callback orchestration
+</span><span id="__span-2-30"><a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    document_tools/
+</span><span id="__span-2-31"><a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>        __init__.py
+</span><span id="__span-2-32"><a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>        revision.py         # optional RFC 8785 hashing
+</span><span id="__span-2-33"><a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>        changesets.py       # atomic typed change-set operations
+</span></code></pre></div>
+<p>This layout separates responsibilities without forcing Java's class layout into Python. <code>driver.py</code> owns
+advancement, not persistence. <code>values.py</code> cannot publish callbacks or schedule recovery. <code>recovery.py</code>
+cannot mutate state. <code>events.py</code> cannot deliver an event automatically. Keep dependencies acyclic: models
+and expressions at the bottom; validation/values/info next; driver/engine at the top.</p>
+<h3 id="62-data-and-time">6.2 Data and time</h3>
+<p>Frozen dataclasses alone are insufficient: nested maps/lists must be snapshotted. Implement private owned
+map/list wrappers, accepting ordinary input mappings/sequences and returning read-only JSON containers.
+Share already-owned subtrees and copy only changed top-level context/history indexes. Serialization thaws
+to ordinary JSON data; exported dictionaries are detached. Preserve absent config keys versus explicit null.</p>
+<p>The portable public payload type is recursive JSON. Host opaque immutable objects may be retained in the
+native API following Java's ownership policy, but cannot be persisted or evaluated as JSON objects. Report
+serialization failures explicitly. Do not promise Java-object/Python-object interoperability.</p>
+<p>Represent timestamps and durations without losing Java nanoseconds: immutable <code>Instant(epochSeconds,
+nanoAdjustment)</code> and <code>Duration(totalNanoseconds)</code> value types, with parsing/formatting helpers. Optional
+<code>datetime</code>/<code>timedelta</code> conversions must reject precision loss by default or require an explicit rounding
+choice. Core wire decoding accepts Java ISO instant strings with up to nine fractional digits. Preserve
+legacy optional fields without inventing runnable branches from old snapshots.</p>
+<p>Default runtime clock uses <code>time.time_ns</code>; an optional clock callable permits deterministic Python tests.
+Do not modify Java's public clock API solely to compare timestamps. Signed/case-insensitive Java duration
+forms receive Java/Python tests; browser duration differences remain explicit.</p>
+<h3 id="63-public-api-shape">6.3 Public API shape</h3>
+<p><code>WorkflowEngine</code> takes <code>executor_provider</code>, ordered <code>listeners</code>, optional <code>error_handler</code>, and keyword-only
+<code>clock</code>. Expose these methods:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">start_workflow</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">initial_context</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">instance_id</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">complete_node</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">complete_current_node</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">cancel_workflow</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">on_receive_event_timeout</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorkflowInstance</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">resolve_expression</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">matches_event</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">event</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">node_id</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">evaluate_event_key</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">node_id</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">get_action_info</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ActionInfo</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">get_human_task_info</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HumanTaskInfo</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">get_receive_event_info</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ReceiveEventInfo</span> <span class="o">|</span> <span class="kc">None</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">get_wait_info</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WaitInfo</span> <span class="o">|</span> <span class="kc">None</span>
+</span></code></pre></div>
+<p>The plan supplies full type signatures at the API task. <code>NodeExecutor</code> exposes <code>action_type()</code> and
+<code>execute(context)</code>. <code>ExecutorProvider.from_list()</code> snapshots registrations and rejects duplicates/invalid
+types. Python's error-handler protocol has one structured <code>handle_error</code> entry point; Java's historical
+legacy callback adapter is not copied into the new Python API. Listener methods mirror Java lifecycle
+events with snake_case names and default no-op implementations.</p>
+<h3 id="64-execution-invariants">6.4 Execution invariants</h3>
+<ul>
+<li>Call-local iterative queue; no recursive recovery driver and no worker threads.</li>
+<li>Stable ascending edge priority; declaration order breaks ties. Timeout edges are excluded from normal
+  selection and fork detection.</li>
+<li>Branch IDs and join arrival ordering match Java; nested forks preserve their existing identity rules.</li>
+<li>Exactly 100 driver units per advancement, shared across branches; each fork child MOVE costs one.</li>
+<li>Local executor retry limit is ten retries after the initial attempt, not ten total attempts.</li>
+<li>External completion resumes the addressed branch only; unanswered siblings remain parked.</li>
+<li>Required ACTION outputs are checked before renaming and merge; PENDING output may be partial.</li>
+<li>Event mappings see one pre-merge context and commit atomically; no mappings mean no event-data merge.</li>
+<li>Routing RETRY repeats routing, not the completed action. Non-action external RETRY waits for delivery.</li>
+<li>Listener exceptions are logged and swallowed independently; host recovery errors fail once.</li>
+<li>CANCELLED/FAILED/COMPLETED no-op contracts and retained branches/history match Java.</li>
+<li>Human-task title failure falls back to name; body parsing failure falls back to description; failed/null
+  embedded values render empty according to the existing presentation contract.</li>
+<li>Timers, deduplication, persistence, event storage, and host-side concurrency stay host responsibilities.</li>
+</ul>
+<p>For template object/array rendering, Python initially follows the browser's compact JSON form. Java uses
+<code>String.valueOf</code>, which can produce map/list text instead. Record this deliberate presentation deviation;
+scalar portable title/body cases remain shared. Historical title/body strings are preserved verbatim during
+interchange, even when a subsequent newly entered task renders a container differently by profile.</p>
+<h2 id="7-wire-interoperability-and-document-tools">7. Wire interoperability and document tools</h2>
+<p>Bidirectional Java/Python resume tests must exchange real adapter-produced instance JSON, not reconstructed
+expected snapshots. Include pending actions, nested parallel arrivals, event mappings, timeout paths,
+history input/title/body, and recovery after resume. Run Java→Python, Python→Java, Java→Java, Python→Python.
+The receiving host receives fresh scripts appropriate to the continuation; executor implementations are
+not serialized. Browser serialization tests round-trip only <code>SimState</code>.</p>
+<p>Document tools work on raw JSON documents rather than normalized model round trips. Canonical hashing must
+retain authored omission/null distinctions, strip only node layout as the current contract specifies, and
+use RFC 8785 number/key ordering. <code>json.dumps(sort_keys=True)</code> is not an implementation of that standard.
+Install the optional extra in the document-tools TCK job; absence of the extra must not break core imports.</p>
+<h2 id="8-delivery-and-review">8. Delivery and review</h2>
+<p>Build the TCK foundation against existing Java/browser behavior before using it to verify Python. Migrate
+fixtures by semantic family, retaining old tests until replacement coverage is demonstrated. A discrepancy
+requires investigation; do not regenerate golden expectations to make a new implementation pass.</p>
+<p>The companion plan defines dependency-ordered tasks, exact files, commands, review gates, and parallel work
+boundaries. Runtime release requires all mandatory tasks, the reviewed migration inventory, and CI evidence.
+Additional Jakarta EL support, an async executor API, browser runtime parity, and future engine languages
+are separate projects. The TCK should accommodate them through additive profiles, not speculative code now.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Apitomy/apitomy-flow" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

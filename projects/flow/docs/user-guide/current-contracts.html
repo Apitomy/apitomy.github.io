@@ -655,6 +655,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#python-engine-and-shared-tck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python engine and shared TCK
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#migration-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -745,6 +756,34 @@
     
   
     Engine Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
   
 
     
@@ -1162,6 +1201,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../developer-guide/conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../developer-guide/indexed-architecture.html" class="md-nav__link">
         
   
@@ -1295,6 +1362,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#python-engine-and-shared-tck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python engine and shared TCK
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#migration-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1393,8 +1471,19 @@ fields. Configuration extensions belong in namespaced JSON keys.</p>
 <td>Shared fixtures verify a browser EL/routing subset</td>
 <td>Verify real executors, timers, correlation, and full EL with Java</td>
 </tr>
+<tr>
+<td>Python engine</td>
+<td>Runtime parity with Java under the EL subset; Java/Python instance interchange checked by the TCK</td>
+<td>Use Java for definitions needing full Jakarta EL; package <code>apitomy-flow</code> is not yet published</td>
+</tr>
 </tbody>
 </table>
+<h2 id="python-engine-and-shared-tck">Python engine and shared TCK</h2>
+<p>The <a href="python-engine.html">Python engine</a> (<code>apitomy-flow</code>, Python 3.12+) implements the Java runtime contract
+with the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is
+pinned by the shared <a href="../developer-guide/conformance-tck.html">conformance TCK</a>; profile-specific differences
+are listed in <code>conformance/tck/v1/deviations.json</code>. The Python distribution is built and verified in CI but
+not published: package-name ownership, trusted publishing, version mapping, and tag policy are pending.</p>
 <h2 id="migration-checks">Migration checks</h2>
 <ul>
 <li>Replace mutation of Java context/config/history collections with construction of new values. Nested JSON

@@ -682,6 +682,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../user-guide/python-engine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../user-guide/node-executors.html" class="md-nav__link">
         
   
@@ -1136,6 +1164,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#python-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ui-internals" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1170,6 +1209,34 @@
     
   
     Engine Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="conformance-tck.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformance TCK
   
 
     
@@ -1351,6 +1418,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#python-engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ui-internals" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1392,8 +1470,11 @@
 <li><strong>Explicit wiring:</strong> executors, listeners, and error handler are constructor dependencies.</li>
 <li><strong>Owned JSON snapshots:</strong> nested maps/lists are read-only; Jackson trees are copied on ingress/read.
   Opaque Java objects remain host-owned immutable references. No-op calls may return the input instance.</li>
-<li><strong>Two expression environments:</strong> Java uses Jakarta EL; browser simulation uses a verified subset.
-  <a href="../user-guide/visual-editor.html#simulation-and-condition-testing">Conformance limits</a> are explicit.</li>
+<li><strong>Two expression dialects:</strong> Java uses Jakarta EL; the Python engine and browser simulation use a verified
+  subset. <a href="../user-guide/visual-editor.html#simulation-and-condition-testing">Conformance limits</a> are explicit.</li>
+<li><strong>Three implementations, one contract:</strong> Java, the <a href="../user-guide/python-engine.html">Python engine</a>, and
+  the browser simulator are checked against one shared corpus by the
+  <a href="conformance-tck.html">conformance TCK</a>; every profile-specific difference is a reviewed deviation.</li>
 </ul>
 <h2 id="engine-internals">Engine internals</h2>
 <h3 id="public-operations">Public operations</h3>
@@ -1455,6 +1536,13 @@ a manually maintained rule total: codes may appear in several phases and severit
 <p>Java binds <code>context</code> for routing/input resolution and both <code>context</code> and <code>event</code> for event correlation and
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean <code>true</code>.
 The browser classifies expressions as supported, malformed subset syntax, or unsupported dialect.</p>
+<h2 id="python-engine">Python engine</h2>
+<p><code>engine-python/src/apitomy_flow</code> mirrors the Java engine's public operations with snake_case names
+(<code>start_workflow</code>, <code>complete_node</code>, <code>matches_event</code>, ...). It uses the same call-local branch queue, edge
+priority rules, budgets, recovery phases, and instance wire format. Nested JSON is held in owned read-only
+snapshots, and <code>Instant</code>/<code>Duration</code> keep nanosecond precision. Expressions use a parser and evaluator for the
+browser EL subset with explicit JavaScript-compatible coercion; no Python <code>eval</code> or host attribute access is
+used. Document tools are an optional subpackage behind the <code>document-tools</code> extra.</p>
 <h2 id="ui-internals">UI internals</h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>WorkflowEditor (ReactFlowProvider)
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  useEditorState → editorReducer → owned document / past / future / presentation
