@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../theme/css/apitomy-base.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1483,7 +1483,7 @@ fields. Configuration extensions belong in namespaced JSON keys.</p>
 with the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is
 pinned by the shared <a href="../developer-guide/conformance-tck.html">conformance TCK</a>; profile-specific differences
 are listed in <code>conformance/tck/v1/deviations.json</code>. The Python distribution is built and verified in CI but
-not published: package-name ownership, trusted publishing, version mapping, and tag policy are pending.</p>
+not yet published. It will share the version number and release tag of the Java and npm artifacts.</p>
 <h2 id="migration-checks">Migration checks</h2>
 <ul>
 <li>Replace mutation of Java context/config/history collections with construction of new values. Nested JSON
