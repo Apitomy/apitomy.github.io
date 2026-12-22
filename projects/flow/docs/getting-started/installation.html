@@ -1480,9 +1480,8 @@
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">&lt;version&gt;</span>${apitomy-flow.version}<span class="nt">&lt;/version&gt;</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">&lt;/dependency&gt;</span>
 </span></code></pre></div>
-<p>Set <code>apitomy-flow.version</code> to your selected artifact version. These guides describe the combined source
-branch, not a guarantee that pending changes are in the latest release. See
-<a href="../user-guide/current-contracts.html">current contracts</a>; build/install the branch for its exact behavior.</p>
+<p>Set <code>apitomy-flow.version</code> to your selected release. The Java engine, the Python engine and the UI share one
+version number per release. See <a href="../user-guide/current-contracts.html">current contracts</a> for compatibility.</p>
 <h3 id="requirements">Requirements</h3>
 <ul>
 <li>Java 21+</li>
@@ -1494,10 +1493,12 @@ or otherwise.</p>
 <p>The Python engine runs the same workflow definitions and instance JSON with the browser-compatible EL subset:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>apitomy-flow<span class="w">                    </span><span class="c1"># runtime core, no third-party dependencies</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"apitomy-flow[document-tools]"</span><span class="w">  </span><span class="c1"># optional RFC 8785 revisions and change sets</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>uv<span class="w"> </span>add<span class="w"> </span>apitomy-flow<span class="w">                         </span><span class="c1"># or add it to a uv-managed project</span>
 </span></code></pre></div>
-<p>Requires Python 3.12+. The distribution is not yet published to PyPI; until it is, build it with
-<code>uv build --project engine-python</code> and install the wheel from <code>engine-python/dist/</code>. See
-<a href="../user-guide/python-engine.html">Python Engine</a>.</p>
+<p>The import package is <code>apitomy_flow</code>.</p>
+<p>Requires Python 3.12+. The package is published to <a href="https://pypi.org/project/apitomy-flow/">PyPI</a> from 4.0.1
+on, with the same version number as the Java engine and the UI. See <a href="../user-guide/python-engine.html">Python
+Engine</a>.</p>
 <h2 id="visual-editor-react">Visual Editor (React)</h2>
 <p>Install the UI component library:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>npm<span class="w"> </span>install<span class="w"> </span>@apitomy/flow-ui
@@ -1542,6 +1543,8 @@ conformance TCK. See
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1596,7 +1599,7 @@ conformance TCK. See
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

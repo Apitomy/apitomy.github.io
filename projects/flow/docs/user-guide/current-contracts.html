@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#current-branch-contracts-and-compatibility" class="md-skip">
+        <a href="#current-contracts-and-compatibility" class="md-skip">
           Skip to content
         </a>
       
@@ -1403,18 +1403,15 @@
   
 
 
-<h1 id="current-branch-contracts-and-compatibility">Current branch contracts and compatibility</h1>
-<p>These guides describe the combined C1–C14 source branch audited at integration revision <code>7da7f64</code>,
-including final C13 corrections through <code>24644df</code>.
-They are not a claim that the changes have merged or shipped. The issues from
-<a href="https://github.com/Apitomy/apitomy-flow/issues/124">C1 #124</a> through
-<a href="https://github.com/Apitomy/apitomy-flow/issues/137">C14 #137</a> and
-<a href="https://github.com/Apitomy/apitomy-flow/releases">releases</a> are the delivery authorities. Historical
-audits and design plans describe their own revisions and are not current API specifications.</p>
+<h1 id="current-contracts-and-compatibility">Current contracts and compatibility</h1>
+<p>These guides describe the source on <code>main</code>. A change reaches users in the next release; the
+<a href="https://github.com/Apitomy/apitomy-flow/releases">releases</a> list what each published version contains.
+Historical audits and design plans describe their own revisions and are not current API specifications.</p>
 <h2 id="three-independent-versions">Three independent versions</h2>
 <ol>
-<li><strong>Artifact version:</strong> select a compatible engine/UI release, or build this branch locally. A snapshot
-   version in <code>pom.xml</code> or <code>package.json</code> does not prove a change is published.</li>
+<li><strong>Artifact version:</strong> select a compatible engine/UI release, or build <code>main</code> locally. Java, Python and
+   the UI share one version number per release. A snapshot or <code>.dev0</code> version in <code>pom.xml</code>, <code>package.json</code> or
+   <code>pyproject.toml</code> does not prove a change is published.</li>
 <li><strong>Wire schema version:</strong> <a href="typed-configuration.html">typed configuration v1</a> defines structural JSON
    compatibility. Compatible additions retain v1; incompatible changes need a new schema and migration.</li>
 <li><strong>Workflow revision:</strong> <code>Workflow.version</code> is host-managed metadata. Instances store <code>workflowId</code>, not
@@ -1431,7 +1428,7 @@ fields. Configuration extensions belong in namespaced JSON keys.</p>
 <thead>
 <tr>
 <th>Boundary</th>
-<th>Current branch behavior</th>
+<th>Current behavior</th>
 <th>Host responsibility / proposed follow-up</th>
 </tr>
 </thead>
@@ -1474,16 +1471,16 @@ fields. Configuration extensions belong in namespaced JSON keys.</p>
 <tr>
 <td>Python engine</td>
 <td>Runtime parity with Java under the EL subset; Java/Python instance interchange checked by the TCK</td>
-<td>Use Java for definitions needing full Jakarta EL; package <code>apitomy-flow</code> is not yet published</td>
+<td>Use Java for definitions needing full Jakarta EL</td>
 </tr>
 </tbody>
 </table>
 <h2 id="python-engine-and-shared-tck">Python engine and shared TCK</h2>
-<p>The <a href="python-engine.html">Python engine</a> (<code>apitomy-flow</code>, Python 3.12+) implements the Java runtime contract
-with the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is
-pinned by the shared <a href="../developer-guide/conformance-tck.html">conformance TCK</a>; profile-specific differences
-are listed in <code>conformance/tck/v1/deviations.json</code>. The Python distribution is built and verified in CI but
-not yet published. It will share the version number and release tag of the Java and npm artifacts.</p>
+<p>The <a href="python-engine.html">Python engine</a> (<code>apitomy-flow</code>, Python 3.12+) implements the Java runtime contract with
+the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is pinned
+by the shared <a href="../developer-guide/conformance-tck.html">conformance TCK</a>; profile-specific differences are
+listed in <code>conformance/tck/v1/deviations.json</code>. The Python distribution is published to PyPI as <code>apitomy-flow</code>
+from 4.0.1 on, under the same version number and release tag as the Java and npm artifacts.</p>
 <h2 id="migration-checks">Migration checks</h2>
 <ul>
 <li>Replace mutation of Java context/config/history collections with construction of new values. Nested JSON
@@ -1518,6 +1515,8 @@ not yet published. It will share the version number and release tag of the Java 
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1572,7 +1571,7 @@ not yet published. It will share the version number and release tag of the Java 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

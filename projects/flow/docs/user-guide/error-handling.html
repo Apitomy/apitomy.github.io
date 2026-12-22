@@ -1461,8 +1461,8 @@
 
 <h1 id="error-handling">Error Handling</h1>
 <p>The host supplies a <code>WorkflowErrorHandler</code> to choose failure, retry, or recovery transitions. The default
-handler fails. The combined branch adds structured diagnostics while retaining legacy methods and wire
-fields; see <a href="current-contracts.html">current contracts</a> for delivery status.</p>
+handler fails. Errors carry structured diagnostics; Java also keeps its legacy callback methods, and both
+engines keep the legacy wire fields. See <a href="current-contracts.html">current contracts</a> for compatibility.</p>
 <h2 id="structured-and-legacy-callbacks">Structured and legacy callbacks</h2>
 <p><code>handleError(instance, node, result, WorkflowError error)</code> is an additive default method. Override it to
 inspect <code>phase()</code>, <code>nodeId()</code>, <code>edgeId()</code>, <code>expression()</code>, <code>field()</code>, message, and cause. IDs/fields that do
@@ -1471,11 +1471,27 @@ not apply are null. Existing handlers can continue implementing:</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">                                </span><span class="n">NodeResult</span><span class="w"> </span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="n">error</span><span class="p">);</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">ErrorResolution</span><span class="w"> </span><span class="nf">handleNoMatchingEdge</span><span class="p">(</span><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">WorkflowNode</span><span class="w"> </span><span class="n">node</span><span class="p">);</span>
 </span></code></pre></div>
-<p>The default adapter preserves legacy dispatch. Explicit FAILED results supply the result and a null
+<p>The Python engine has only the structured method. Subclass <code>WorkflowErrorHandler</code>, override <code>handle_error</code>,
+and pass the handler as the engine's third argument:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">RepairHandler</span><span class="p">(</span><span class="n">WorkflowErrorHandler</span><span class="p">):</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">handle_error</span><span class="p">(</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="n">WorkflowInstance</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">WorkflowNode</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">NodeResult</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="n">WorkflowError</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ErrorResolution</span><span class="p">:</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="c1"># error.phase, error.nodeId, error.edgeId, error.expression and error.field describe the failure;</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="c1"># fields that do not apply are None. error.cause is the original exception, if any.</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="k">if</span> <span class="n">error</span><span class="o">.</span><span class="n">phase</span> <span class="ow">is</span> <span class="n">WorkflowErrorPhase</span><span class="o">.</span><span class="n">EXECUTION</span> <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="s2">"call-api"</span><span class="p">:</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>            <span class="k">return</span> <span class="n">ErrorResolution</span><span class="o">.</span><span class="n">transition_to</span><span class="p">(</span><span class="s2">"repair"</span><span class="p">)</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">return</span> <span class="n">ErrorResolution</span><span class="o">.</span><span class="n">fail</span><span class="p">()</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">engine</span> <span class="o">=</span> <span class="n">WorkflowEngine</span><span class="p">(</span><span class="n">ExecutorProvider</span><span class="o">.</span><span class="n">from_list</span><span class="p">([</span><span class="n">CallApi</span><span class="p">()]),</span> <span class="p">[],</span> <span class="n">RepairHandler</span><span class="p">())</span>
+</span></code></pre></div>
+<p>In Java, the default adapter preserves legacy dispatch. Explicit FAILED results supply the result and a null
 exception. Executor exceptions preserve their original identity; newly diagnosed input/output/result
 failures supply <code>WorkflowError</code>. Edge-condition exceptions carry the expression via
 <code>ConditionEvaluationException</code> rather than being reduced to “no matching edge.” Missing-edge selection
 still invokes <code>handleNoMatchingEdge</code>. Override structured handling for a uniform view across phases.</p>
+<p>Python's <code>WorkflowErrorPhase</code> members have the same names; their values are the lowercase wire names
+(<code>input-resolution</code>, <code>executor-lookup</code>, ...).</p>
 <table>
 <thead>
 <tr>
@@ -1528,7 +1544,7 @@ still invokes <code>handleNoMatchingEdge</code>. Override structured handling fo
 <td>Retry at the failed boundary; see the phase-specific behavior below</td>
 </tr>
 <tr>
-<td><code>ErrorResolution.transitionTo("repair")</code></td>
+<td><code>ErrorResolution.transitionTo("repair")</code> (Python: <code>transition_to</code>)</td>
 <td>Enter an existing non-START node through normal execution/parking behavior</td>
 </tr>
 </tbody>
@@ -1581,24 +1597,61 @@ retries, human input retries, ordinary edge moves, and unsuccessful edge selecti
 These guards bound in-process loops; they do not schedule backoff or persist an attempt policy. A repeated
 immutable input error will not repair itself through immediate retries.</p>
 <p>For transient action failures a handler can return <code>retry()</code> under its own host policy; for bad config or
-data, transition to a repair node or fail. Do not mutate <code>instance.context()</code> to increment a retry counter:
+data, transition to a repair node or fail. Do not mutate <code>instance.context()</code> (Python: <code>instance.context</code>) to
+increment a retry counter:
 it is an owned snapshot. Persist durable attempt counts and scheduling in the host. Declarative retry and
 backoff remain proposed in <a href="https://github.com/Apitomy/apitomy-flow/issues/86">#86</a>.</p>
 <h2 id="errors-outside-recovery">Errors outside recovery</h2>
-<ul>
-<li>Invalid definitions fail start with <code>WorkflowValidationException</code>; required start input checks throw
-  before execution. Inspect validation problems rather than treating this as an executor retry.</li>
-<li>Completing a non-WAITING instance or a node that is not parked throws <code>IllegalStateException</code>.</li>
-<li>Read-only action/human info calls throw <code>WorkflowError</code> on input-resolution failure: no state can change.</li>
-<li><code>resolveExpression</code> throws <code>ConditionEvaluationException</code>; event matching returns false on evaluation
-  failure. Correlation does not complete the node.</li>
-<li>Host JVM <code>Error</code>s propagate. Listener <code>Exception</code>s are logged/swallowed, and later listeners still run.</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Java</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Invalid definition at start</td>
+<td><code>WorkflowValidationException</code></td>
+<td><code>WorkflowValidationError</code> (its <code>problems</code> lists every problem)</td>
+</tr>
+<tr>
+<td>Missing or null required start input</td>
+<td><code>IllegalArgumentException</code> before execution</td>
+<td><code>ValueError</code> before execution</td>
+</tr>
+<tr>
+<td>Completing a non-WAITING instance or a node that is not parked</td>
+<td><code>IllegalStateException</code></td>
+<td><code>WorkflowStateError</code></td>
+</tr>
+<tr>
+<td>Input-resolution failure in a read-only action/human info call</td>
+<td><code>WorkflowError</code></td>
+<td><code>WorkflowError</code></td>
+</tr>
+<tr>
+<td><code>resolveExpression</code> / <code>resolve_expression</code> cannot evaluate</td>
+<td><code>ConditionEvaluationException</code></td>
+<td><code>ExpressionError</code></td>
+</tr>
+<tr>
+<td>Fatal host errors</td>
+<td>JVM <code>Error</code>s propagate</td>
+<td><code>BaseException</code>s that are not <code>Exception</code>s propagate</td>
+</tr>
+</tbody>
+</table>
+<p>Inspect validation problems rather than treating a start failure as an executor retry. Read-only info calls
+cannot change state. Event matching returns false on evaluation failure, and correlation does not complete
+the node. Listener exceptions are logged and swallowed, and later listeners still run.</p>
 <h2 id="host-integration">Host integration</h2>
 <p><code>failureReason</code> remains a string for wire compatibility, not a stable machine-readable format.
-<code>onWorkflowFailed</code> receives the structured error. Error recovery does not roll back external side effects;
-use idempotency and durable host transactions/outboxes. Listeners are synchronous observations without
-exactly-once delivery, replay, veto, or persistence guarantees.</p>
+<code>onWorkflowFailed</code> receives the structured error, or null (Python: <code>None</code>) when the failure has no structured
+cause, for example when the 100-unit driver budget runs out. Error recovery does not roll back external side
+effects; use idempotency and durable host transactions/outboxes. Listeners are synchronous observations
+without exactly-once delivery, replay, veto, or persistence guarantees.</p>
 <p>See <a href="../developer-guide/engine-errors.html">Engine errors and host extension contracts</a> for registration
 validation, nullability, callback ordering, legacy adapter details, and migration guidance. The
 <a href="../developer-guide/documentation-checks.html">executable examples</a> exercise these paths.</p>
@@ -1619,6 +1672,8 @@ validation, nullability, callback ordering, legacy adapter details, and migratio
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1673,7 +1728,7 @@ validation, nullability, callback ordering, legacy adapter details, and migratio
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

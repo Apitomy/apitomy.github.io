@@ -1440,19 +1440,25 @@
 <h2 id="quick-reference">Quick Reference</h2>
 <h3 id="prerequisites">Prerequisites</h3>
 <ul>
-<li>Java 21+</li>
-<li>Maven 3.9+</li>
+<li>Java 21+ (Maven comes with the <code>engine-java/mvnw</code> wrapper)</li>
 <li>Node.js 22+</li>
+<li><a href="https://docs.astral.sh/uv/">uv</a> (Python 3.12+ for the Python engine and TCK tooling)</li>
 </ul>
 <h3 id="build-and-test">Build and Test</h3>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Full build</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./build.sh
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Engine tests</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">cd</span><span class="w"> </span>engine-java<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span><span class="nb">test</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">cd</span><span class="w"> </span>engine-java<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./mvnw<span class="w"> </span><span class="nb">test</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># UI lint + tests</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">cd</span><span class="w"> </span>ui<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>lint<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span><span class="nb">test</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Python engine (from the repository root)</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>uv<span class="w"> </span>sync<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>document-tools
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>pytest<span class="w"> </span>engine-python/tests
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>mypy<span class="w"> </span>engine-python/src<span class="w"> </span>engine-python/tck_adapter<span class="w"> </span>engine-python/examples
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>engine-python<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>engine-python
 </span></code></pre></div>
 <h3 id="coding-standards">Coding Standards</h3>
 <p><strong>Engine (Java):</strong></p>
@@ -1461,6 +1467,13 @@
 <li>Records for immutable data types</li>
 <li>All engine methods return new state (never mutate input)</li>
 <li>JUnit 5 for tests</li>
+</ul>
+<p><strong>Engine (Python):</strong></p>
+<ul>
+<li>Python 3.12+; the runtime core has no third-party dependencies</li>
+<li>Frozen dataclasses and read-only snapshots for immutable data</li>
+<li><code>mypy --strict</code> and <code>ruff</code>; pytest for tests</li>
+<li>Documentation examples live in <code>engine-python/examples/</code> and run in the test suite</li>
 </ul>
 <p><strong>UI (React/TypeScript):</strong></p>
 <ul>
@@ -1473,8 +1486,15 @@
 <h3 id="ci-checks">CI Checks</h3>
 <p>All PRs must pass:</p>
 <ul>
-<li><strong>Engine Build + Test</strong> — <code>mvn clean install</code></li>
-<li><strong>UI Lint + Build + Test</strong> — <code>npm run lint</code>, <code>npm test</code>, <code>npm run build</code></li>
+<li><strong>Engine Build + Test</strong> — <code>./mvnw clean install</code></li>
+<li><strong>UI Lint + Build + Test</strong> — <code>npm run lint</code>, <code>npm test</code>, <code>npx tsc --noEmit</code>, <code>npm run typecheck:tck</code>,
+  <code>npm run build</code></li>
+<li><strong>UI Browser + Packed Consumer</strong> — <code>npm run test:browser</code> (Playwright, Chromium)</li>
+<li><strong>Python Lint + Type + Test + Package</strong> — <code>ruff</code>, <code>mypy</code>, <code>pytest</code> and <code>uv build</code>, on Python 3.12 and 3.14</li>
+<li><strong>TCK Tooling + Corpus Gates</strong> — <code>tools/tck</code> lint, typecheck and tests, <code>flow_tck validate</code>,
+  <code>inventory --strict</code> and <code>legacy</code></li>
+<li><strong>TCK Cross-Runtime</strong> — a strict run of the Java, Python and browser adapters, plus instance interchange
+  between Java and Python</li>
 </ul>
 
 
@@ -1493,6 +1513,8 @@
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1547,7 +1569,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

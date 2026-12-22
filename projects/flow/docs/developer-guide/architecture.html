@@ -1460,7 +1460,7 @@
 
 
 <h1 id="architecture">Architecture</h1>
-<p>This page describes the combined branch implementation; see
+<p>This page describes the implementation on <code>main</code>; see
 <a href="../user-guide/current-contracts.html">current contracts</a> for release status and compatibility boundaries.</p>
 <h2 id="design-principles">Design principles</h2>
 <ul>
@@ -1492,7 +1492,7 @@
 </tr>
 <tr>
 <td>Correlation</td>
-<td><code>matchesEvent</code>, including a node-addressed overload</td>
+<td><code>matchesEvent</code>, including a node-addressed overload; <code>evaluateEventKey</code>; <code>onReceiveEventTimeout</code></td>
 </tr>
 <tr>
 <td>Expressions</td>
@@ -1529,13 +1529,15 @@ re-evaluates edges without repeating the completed action. These guards are not 
 <a href="indexed-architecture.html">indexed architecture</a> for graph indexes, value resolution, cache ownership,
 and measured benchmark evidence.</p>
 <h3 id="validation-and-expressions">Validation and expressions</h3>
-<p>Both validators perform shape preflight before semantic traversal, followed by graph structure,
-connectivity, conditions, semantic configuration, and parallel-region checks. Do not infer coverage from
-a manually maintained rule total: codes may appear in several phases and severities depend on the failure.
-<a href="../user-guide/validation.html">Validation</a> links to the authoritative implementations and shared fixtures.</p>
+<p>All three validators (Java, Python and browser) perform shape preflight before semantic traversal, followed by
+graph structure, connectivity, conditions, semantic configuration, and parallel-region checks. Do not infer
+coverage from a manually maintained rule total: codes may appear in several phases and severities depend on
+the failure. <a href="../user-guide/validation.html">Validation</a> links to the authoritative implementations and shared
+fixtures.</p>
 <p>Java binds <code>context</code> for routing/input resolution and both <code>context</code> and <code>event</code> for event correlation and
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean <code>true</code>.
-The browser classifies expressions as supported, malformed subset syntax, or unsupported dialect.</p>
+Python binds the same roots. Python and the browser classify expressions as supported, malformed subset
+syntax, or unsupported dialect.</p>
 <h2 id="python-engine">Python engine</h2>
 <p><code>engine-python/src/apitomy_flow</code> mirrors the Java engine's public operations with snake_case names
 (<code>start_workflow</code>, <code>complete_node</code>, <code>matches_event</code>, ...). It uses the same call-local branch queue, edge
@@ -1584,6 +1586,8 @@ cover ReactFlow event ordering, focus, async host responses, and a packed-librar
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1638,7 +1642,7 @@ cover ReactFlow event ordering, focus, async host responses, and a packed-librar
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

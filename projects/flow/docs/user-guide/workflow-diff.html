@@ -1361,8 +1361,8 @@
 
 <h1 id="workflow-diff-viewer">Workflow Diff Viewer</h1>
 <p><code>WorkflowDiffViewer</code> is a read-only visual comparison of two workflow definitions. It is exported from
-<code>@apitomy/flow-ui</code> alongside the editor and instance viewer. This page describes the combined branch
-behavior, including pending <a href="https://github.com/Apitomy/apitomy-flow/issues/134">#134</a>.</p>
+<code>@apitomy/flow-ui</code> alongside the editor and instance viewer. Key-order and missing-position
+handling were introduced in <a href="https://github.com/Apitomy/apitomy-flow/issues/134">#134</a>.</p>
 <div class="language-tsx highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">WorkflowDiffViewer</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui'</span><span class="p">;</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Workflow</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui'</span><span class="p">;</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">import</span><span class="w"> </span><span class="s1">'@patternfly/patternfly/patternfly.css'</span><span class="p">;</span>
@@ -1409,7 +1409,7 @@ fix the definition before relying on its diff.</p>
   order and primitive types remain significant. A concurrent position edit stays a semantic change.</li>
 <li><strong>Cosmetic node:</strong> only position differs. Missing, null, and unusable/nonfinite positions count as
   unpositioned; two unpositioned nodes do not differ merely because of absence representation.</li>
-<li><strong>Changed edge:</strong> source, target, condition, priority, default flag, or label differs.</li>
+<li><strong>Changed edge:</strong> source, target, condition, priority, default flag, timeout flag, or label differs.</li>
 <li><strong>Unchanged:</strong> none of those fields differs.</li>
 </ul>
 <p>Workflow name/version label the comparison header; arbitrary workflow/node/edge extension fields outside
@@ -1441,6 +1441,8 @@ positionless updates, nested key-order equality, array ordering, and input nonmu
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1495,7 +1497,7 @@ positionless updates, nested key-order equality, array ordering, and input nonmu
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

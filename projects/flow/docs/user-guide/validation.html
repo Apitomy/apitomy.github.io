@@ -891,6 +891,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#typescript" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1011,6 +1022,17 @@
     <span class="md-ellipsis">
       
         Receive-event correlation key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#receive-event-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Receive-event timeouts
       
     </span>
   </a>
@@ -1529,6 +1551,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#typescript" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1656,6 +1689,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#receive-event-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Receive-event timeouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#parallel-structure-error" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1714,18 +1758,22 @@
 
 
 <h1 id="validation">Validation</h1>
-<p>The engine provides a <code>WorkflowValidator</code> that checks workflow definitions for structural and
-semantic problems before execution. TypeScript implements corresponding browser checks with intentional
+<p>The Java engine provides a <code>WorkflowValidator</code>, and the Python engine the <code>apitomy_flow.validation</code>
+functions, that check workflow definitions for structural and semantic problems before execution. Both
+report the same problem codes. TypeScript implements corresponding browser checks with intentional
 expression/duration differences. Neither a manual rule count nor schema validity proves executability.</p>
 <h2 id="authoritative-sources">Authoritative sources</h2>
 <p>Inspect these paths at the same revision as the artifacts you run:</p>
 <ul>
 <li>Java: <code>engine-java/src/main/java/io/apitomy/flow/validation/WorkflowShape.java</code>, <code>WorkflowValidator.java</code>,
   and <code>engine-java/src/main/java/io/apitomy/flow/engine/ParallelRegions.java</code>.</li>
+<li>Python: <code>engine-python/src/apitomy_flow/validation/shape.py</code>, <code>semantic.py</code>, and
+  <code>engine-python/src/apitomy_flow/topology.py</code>.</li>
 <li>Browser: <code>ui/src/validation/workflowShape.ts</code>, <code>validateWorkflow.ts</code>, and
   <code>ui/src/simulation/parallelRegions.ts</code>.</li>
 <li>Executable shared expectations: <code>conformance/validation.json</code>, <code>config-invalid-v1.json</code>,
-  <code>parallel-topology.json</code>, and <code>expressions.json</code>.</li>
+  <code>parallel-topology.json</code>, and <code>expressions.json</code>, plus the validation cases of the
+  <a href="../developer-guide/conformance-tck.html">conformance TCK</a>, which all three implementations run.</li>
 </ul>
 <p>The <a href="https://github.com/Apitomy/apitomy-flow">repository</a> is the source authority; select the relevant
 branch/tag when browsing it. <a href="../developer-guide/documentation-checks.html">Documentation checks</a> execute
@@ -1738,14 +1786,29 @@ checks, some have multiple severities, and full-EL/browser boundaries are not id
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kt">boolean</span><span class="w"> </span><span class="n">hasErrors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">validator</span><span class="p">.</span><span class="na">hasErrors</span><span class="p">(</span><span class="n">problems</span><span class="p">);</span>
 </span></code></pre></div>
-<h3 id="typescript">TypeScript</h3>
-<div class="language-typescript highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">parseWorkflow</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui'</span><span class="p">;</span>
+<h3 id="python">Python</h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">apitomy_flow.validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">has_errors</span><span class="p">,</span> <span class="n">validate_document</span><span class="p">,</span> <span class="n">validate_workflow</span>  <span class="c1"># noqa: E402</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">workflow</span><span class="p">,</span><span class="w"> </span><span class="nx">problems</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">parseWorkflow</span><span class="p">(</span><span class="nx">jsonText</span><span class="p">);</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kd">const</span><span class="w"> </span><span class="nx">hasErrors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">problems</span><span class="p">.</span><span class="nx">some</span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">severity</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'error'</span><span class="p">);</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">workflow</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">hasErrors</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="c1">// Accepted and normalized for browser use; Java start still validates before execution.</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># A decoded Workflow</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">problems</span> <span class="o">=</span> <span class="n">validate_workflow</span><span class="p">(</span><span class="n">workflow</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Raw JSON from a host: checks the document's shape before decoding it</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">problems</span> <span class="o">=</span> <span class="n">validate_document</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json_text</span><span class="p">))</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">if</span> <span class="n">has_errors</span><span class="p">(</span><span class="n">problems</span><span class="p">):</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">for</span> <span class="n">problem</span> <span class="ow">in</span> <span class="n">problems</span><span class="p">:</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">severity</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">nodeId</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">edgeId</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</span></code></pre></div>
+<p><code>validate_document</code> runs the shape preflight on raw JSON first and returns those problems without decoding;
+<code>validate_workflow</code> checks an already decoded <code>Workflow</code>. Neither raises for an invalid definition.</p>
+<h3 id="typescript">TypeScript</h3>
+<div class="language-typescript highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">parseWorkflow</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui'</span><span class="p">;</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">workflow</span><span class="p">,</span><span class="w"> </span><span class="nx">problems</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">parseWorkflow</span><span class="p">(</span><span class="nx">jsonText</span><span class="p">);</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kd">const</span><span class="w"> </span><span class="nx">hasErrors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">problems</span><span class="p">.</span><span class="nx">some</span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">severity</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'error'</span><span class="p">);</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">workflow</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">hasErrors</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="c1">// Accepted and normalized for browser use; engine start still validates before execution.</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
 </span></code></pre></div>
 <p><code>jsonText</code> is the JSON string supplied by your host. <code>parseWorkflow</code> is a package-root export;
 <code>validateWorkflow</code> is currently internal. For a mounted editor, receive merged built-in/host results
@@ -1766,12 +1829,12 @@ the Java class or a callable built-in validator.</p>
 </tr>
 <tr>
 <td><strong>WARNING</strong></td>
-<td>Advisory; may still fail at runtime or require Java validation</td>
+<td>Advisory; may still fail at runtime or require engine validation</td>
 </tr>
 </tbody>
 </table>
-<p><code>startWorkflow</code> automatically validates the definition and rejects workflows with ERROR-level
-problems.</p>
+<p><code>startWorkflow</code> (Python: <code>start_workflow</code>) automatically validates the definition and rejects workflows with
+ERROR-level problems.</p>
 <h2 id="validation-rules">Validation Rules</h2>
 <p>The tables below summarize diagnostic families; the sources above define exact conditions and severity.</p>
 <h3 id="shape-preflight-error">Shape preflight (ERROR)</h3>
@@ -2009,7 +2072,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 </tr>
 <tr>
 <td><code>INVALID_INPUT_DEFINITION</code></td>
-<td>Start node input entry is missing a name</td>
+<td>Start node input entry has a blank name (an absent or non-string name is a shape ERROR)</td>
 </tr>
 <tr>
 <td><code>DUPLICATE_INPUT_NAME</code></td>
@@ -2137,6 +2200,10 @@ Some codes in later tables can therefore be errors for malformed types and warni
 </tr>
 </tbody>
 </table>
+<h3 id="receive-event-timeouts">Receive-event timeouts</h3>
+<p><code>INVALID_RECEIVE_EVENT_TIMEOUT</code>, <code>MISSING_TIMEOUT_EDGE</code>, <code>MULTIPLE_TIMEOUT_EDGES</code>, <code>MISSING_EVENT_EDGE</code> and
+<code>INVALID_TIMEOUT_EDGE</code> are errors; <code>TIMEOUT_EDGE_WITH_CONDITION</code> is a warning. Browser import also reports
+<code>INVALID_EDGE_TIMEOUT</code> when <code>isTimeout</code> is not a boolean. See <a href="event-correlation.html#timeouts">Timeouts</a>.</p>
 <h3 id="parallel-structure-error">Parallel Structure (ERROR)</h3>
 <table>
 <thead>
@@ -2173,18 +2240,24 @@ Some codes in later tables can therefore be errors for malformed types and warni
 </tbody>
 </table>
 <h2 id="validationproblem">ValidationProblem</h2>
-<div class="language-java highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">ValidationProblem</span><span class="p">(</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="n">ValidationSeverity</span><span class="w"> </span><span class="n">severity</span><span class="p">,</span><span class="w">  </span><span class="c1">// ERROR or WARNING</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">,</span><span class="w">                  </span><span class="c1">// machine-readable code (e.g. "NO_START_NODE")</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">,</span><span class="w">               </span><span class="c1">// human-readable description</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">nodeId</span><span class="p">,</span><span class="w">                </span><span class="c1">// affected node (optional)</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">edgeId</span><span class="w">                 </span><span class="c1">// affected edge (optional)</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">ValidationProblem</span><span class="p">(</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="n">ValidationSeverity</span><span class="w"> </span><span class="n">severity</span><span class="p">,</span><span class="w">  </span><span class="c1">// ERROR or WARNING</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">code</span><span class="p">,</span><span class="w">                  </span><span class="c1">// machine-readable code (e.g. "NO_START_NODE")</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">message</span><span class="p">,</span><span class="w">               </span><span class="c1">// human-readable description</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">nodeId</span><span class="p">,</span><span class="w">                </span><span class="c1">// affected node (optional)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">edgeId</span><span class="w">                 </span><span class="c1">// affected edge (optional)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
 </span></code></pre></div>
-<p>Java uses uppercase enum constants; JSON and TypeScript severities are lowercase <code>error</code> / <code>warning</code>.</p>
+<p>Java uses uppercase enum constants; JSON and TypeScript severities are lowercase <code>error</code> / <code>warning</code>. Python's
+<code>ValidationProblem</code> has the fields <code>code</code>, <code>severity</code> (a <code>ValidationSeverity</code> whose values are <code>error</code> and
+<code>warning</code>), <code>nodeId</code>, <code>edgeId</code>, <code>field</code> and <code>message</code>.</p>
 <h2 id="rule-coverage">Rule Coverage</h2>
 <p>Both validators check structure and semantics; shared JSON conformance fixtures pin selected problem
-codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL.</p>
+codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL. The
+Python validator checks expressions against the EL subset that the Python engine evaluates; as in the browser,
+expressions outside the subset produce the <code>UNSUPPORTED_EXPRESSION_DIALECT</code> warning. Like the other
+validators, it checks edge conditions, task titles and bodies, correlation keys and event output mappings,
+but not action inputs, human-task inputs or receive-event <code>match</code> expressions.</p>
 <p>Diagnostic multiplicity can differ: Java reports cyclic action strongly connected components; the
 browser stops after its first detected automated cycle. Duration checks also differ for signed and
 case-insensitive forms. Do not require the complete problem lists to be identical across runtimes.</p>
@@ -2213,6 +2286,8 @@ intentional differences, including numeric and duration limits.</p>
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -2267,7 +2342,7 @@ intentional differences, including numeric and duration limits.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

@@ -1926,9 +1926,9 @@
 </tr>
 <tr>
 <td><code>onChange</code></td>
-<td><code>(workflow: Workflow) =&gt; void</code></td>
+<td><code>(workflow: Workflow, meta: ChangeMeta) =&gt; void</code></td>
 <td>No</td>
-<td>Publishes committed document revisions, including undo/redo and import. Never called when <code>readOnly</code> is true</td>
+<td>Publishes committed document revisions, including undo/redo and import. <code>meta.origin</code> tells user, host and agent changes apart; <code>meta.contentRevision</code> is the base revision for the next change set. Never called when <code>readOnly</code> is true</td>
 </tr>
 <tr>
 <td><code>readOnly</code></td>
@@ -1965,6 +1965,36 @@
 <td><code>EditorFeatures</code></td>
 <td>No</td>
 <td>Switches individual toolbar features off, e.g. <code>{ import: false, simulate: false }</code>. See <a href="#optional-features">Optional features</a></td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td><code>Ref&lt;WorkflowEditorHandle&gt;</code></td>
+<td>No</td>
+<td>Imperative handle for proposing and applying change sets. See <a href="ai-assisted-editing.html#the-editor-handle">The editor handle</a></td>
+</tr>
+<tr>
+<td><code>onProposalResolved</code></td>
+<td><code>(id: string, outcome: ProposalOutcome) =&gt; void</code></td>
+<td>No</td>
+<td>Called once for each proposal: accepted, rejected, stale or withdrawn. See <a href="ai-assisted-editing.html#events">Events</a></td>
+</tr>
+<tr>
+<td><code>onSelectionChange</code></td>
+<td><code>(selection: EditorSelection) =&gt; void</code></td>
+<td>No</td>
+<td>Called when the set of selected nodes and edges changes</td>
+</tr>
+<tr>
+<td><code>highlightApplied</code></td>
+<td><code>boolean</code></td>
+<td>No</td>
+<td>Select the elements an applied change set added or changed (default: <code>true</code>). See <a href="ai-assisted-editing.html#review-ux">Review UX</a></td>
+</tr>
+<tr>
+<td><code>appliedChangeLayout</code></td>
+<td><code>'place' \| 'tidy'</code></td>
+<td>No</td>
+<td>How applied change sets are laid out (default: <code>'place'</code>). See <a href="ai-assisted-editing.html#review-ux">Review UX</a></td>
 </tr>
 </tbody>
 </table>
@@ -2228,9 +2258,10 @@ affordances for this:</p>
 <p>The <strong>Simulate</strong> switch in the toolbar opens an interactive simulation of the workflow's routing
 logic against a sample context — without deploying or running a real instance. It answers "which
 branch does this input take?" and "does my condition evaluate the way I think?" entirely at
-authoring time. Shared Java/TypeScript fixtures verify priority-ordered edge selection, <code>isDefault</code>
+authoring time. Shared conformance fixtures verify priority-ordered edge selection, <code>isDefault</code>
 fallback, structured fork/join routing, and a browser subset of Jakarta EL. Simulation is an authoring
-aid; host execution and full Jakarta EL behavior require verification with the Java engine.</p>
+aid; verify host execution with the engine you run (Java or Python), and full Jakarta EL behavior with
+the Java engine. The Python engine evaluates the same subset as the browser.</p>
 <p><strong>Running a simulation:</strong></p>
 <ol>
 <li>Turn on <strong>Simulate</strong> to open the simulation panel on the right.</li>
@@ -2299,10 +2330,14 @@ will produce a sensible layout on first render.</p>
 </span></code></pre></div>
 <div class="language-ts highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kd">interface</span><span class="w"> </span><span class="nx">EditorSpi</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nx">actionTypes?</span><span class="o">:</span><span class="w"> </span><span class="kt">ActionTypeProvider</span><span class="p">;</span><span class="w">   </span><span class="c1">// action-type descriptors for the properties panel</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nx">validate?</span><span class="o">:</span><span class="w"> </span><span class="kt">WorkflowValidator</span><span class="p">;</span><span class="w">       </span><span class="c1">// host-contributed validation</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">}</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nx">openActionType</span><span class="o">?:</span><span class="w"> </span><span class="p">(</span><span class="nx">request</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">resolved</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="ow">void</span><span class="p">;</span><span class="w">  </span><span class="c1">// open the host's editor</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nx">validate?</span><span class="o">:</span><span class="w"> </span><span class="kt">WorkflowValidator</span><span class="p">;</span><span class="w">       </span><span class="c1">// host-contributed validation</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nx">contextActions</span><span class="o">?:</span><span class="w"> </span><span class="p">(</span><span class="nx">context</span><span class="o">:</span><span class="w"> </span><span class="kt">FlowContext</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">ContextAction</span><span class="p">[];</span><span class="w">  </span><span class="c1">// host items in context menus</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>Both fields are optional; provide either or both.</p>
+<p>All fields are optional; provide any combination. <code>openActionType</code> and <code>contextActions</code> are described in
+<a href="ai-assisted-editing.html#live-action-type-catalog">Live Action Type catalog</a> and
+<a href="ai-assisted-editing.html#context-actions">Context actions</a>.</p>
 <h4 id="action-type-descriptors">Action-type descriptors</h4>
 <p><code>actionTypes</code> supplies the set of action types a host understands, so the properties panel can offer
 them as choices and render typed input/output fields. It is either an array of descriptors or a
@@ -2393,6 +2428,8 @@ package. These checks cover Chromium; they are not a full accessibility or cross
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -2447,7 +2484,7 @@ package. These checks cover Chromium; they are not a full accessibility or cross
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

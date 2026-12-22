@@ -775,6 +775,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Conditional Routing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1582,6 +1599,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Conditional Routing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1706,7 +1740,7 @@ conditions that determine routing.</p>
 </table>
 <p>Workflow definitions are JSON-serializable. The consuming application stores them however it chooses.</p>
 <p>See <a href="typed-configuration.html">typed configuration and wire contract v1</a> for the shared schema, per-node
-TypeScript/Java APIs, host extension fields, defaults, and source-compatibility guidance.</p>
+TypeScript, Java and Python APIs, host extension fields, defaults, and source-compatibility guidance.</p>
 <h2 id="node-types">Node Types</h2>
 <p>Every node has an <code>id</code>, <code>type</code>, <code>name</code>, and <code>config</code> (type-specific configuration). <code>position</code> (visual
 coordinates) is optional and nullable; the browser can lay out definitions that omit it.</p>
@@ -1818,7 +1852,7 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
 <tr>
 <td><code>condition</code></td>
 <td>String</td>
-<td>Jakarta EL expression (optional)</td>
+<td>EL expression (optional); see <a href="#expressions">Expressions</a></td>
 </tr>
 <tr>
 <td><code>priority</code></td>
@@ -1846,12 +1880,20 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
 <p>When a node completes, the engine evaluates its outgoing edges:</p>
 <ol>
 <li>Edges are sorted by <code>priority</code> (ascending)</li>
-<li>Each edge's <code>condition</code> is evaluated against the workflow context using Jakarta EL</li>
+<li>Each edge's <code>condition</code> is evaluated against the workflow context</li>
 <li>The first edge whose condition returns <code>true</code> is followed</li>
 <li>If no condition matches, the <code>default</code> edge is followed</li>
 <li>If no edge matches and there is no default, the error handler is invoked</li>
 </ol>
-<p>Condition expressions use <code>context</code> as the root variable:</p>
+<p>Condition expressions use <code>context</code> as the root variable.</p>
+<h4 id="expressions">Expressions</h4>
+<p>Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine evaluates
+full Jakarta EL. The Python engine and the editor's browser simulator evaluate a defined subset: property and
+index access, literals, and arithmetic, comparison, logical, ternary and <code>+=</code> (concatenation) operators, but
+no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset route and
+evaluate the same in every engine, although rendered text can differ (Java renders <code>7.0</code> where Python renders
+<code>7</code>, and formats maps and lists differently); see <a href="python-engine.html#expression-dialect">Expression dialect</a>
+for the details. Examples:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>context.result.status == 'affected'
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>context.score &gt; 80
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>context.approved &amp;&amp; context.reviewCount &gt;= 2
@@ -1959,13 +2001,15 @@ a missing history branch ID denotes <code>root</code>. Entries also record, when
 values it received (declared workflow inputs for a start node, resolved inputs for action and human-task
 nodes) and, for human-task nodes, the computed task <code>title</code> and, when the node configures a <code>body</code>, the
 rendered <code>body</code>; all are omitted when absent, so viewers can
-show per-visit values even after later nodes change the context. Java timestamps serialize as ISO strings
-with Jackson 3 (built-in <code>java.time</code> support; no module registration). Old instances missing branch collections normalize to empty collections
+show per-visit values even after later nodes change the context. Timestamps serialize as ISO 8601 strings
+with nanosecond precision, so instances move between the Java and Python engines without loss. Java uses
+Jackson 3 (built-in <code>java.time</code> support; no module registration); Python reads and writes instances with
+<code>load_instance</code> / <code>dump_instance</code>. Old instances missing branch collections normalize to empty collections
 in Java; that alone does not synthesize parked branches for safe resume. Hosts must migrate legacy runtime
 state and retain the correct definition. See <a href="current-contracts.html">current contracts</a>.</p>
 <h3 id="status-lifecycle">Status Lifecycle</h3>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>          ┌─────────┐
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>          │ RUNNING  │ ← startWorkflow / completeCurrentNode
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>          │ RUNNING  │ ← startWorkflow / completeNode
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>          └────┬─────┘
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>               │
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    ┌──────────┼──────────┐
@@ -2001,6 +2045,8 @@ state and retain the correct definition. See <a href="current-contracts.html">cu
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -2055,7 +2101,7 @@ state and retain the correct definition. See <a href="current-contracts.html">cu
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

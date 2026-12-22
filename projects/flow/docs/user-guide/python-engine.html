@@ -756,6 +756,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#java-and-python-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Java and Python names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#complete-example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1434,6 +1445,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#java-and-python-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Java and Python names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#complete-example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1575,14 +1597,90 @@ Java engine. Like the Java engine it is stateless and synchronous: state in, upd
 stores definitions and instances, schedules timers, stores events, and performs asynchronous work.</p>
 <p>The Python engine implements the browser-compatible <strong>EL subset</strong>, not Jakarta EL. Definitions that rely on
 full Jakarta EL must run on the Java engine. See <a href="#expression-dialect">Expression dialect</a> below.</p>
+<p>The other guides show Python next to Java: <a href="../getting-started/quick-start.html">Quick Start</a>,
+<a href="engine-usage.html">Engine Usage</a>, <a href="node-executors.html">Node Executors</a>,
+<a href="event-correlation.html">Event Correlation</a>, <a href="error-handling.html">Error Handling</a> and
+<a href="validation.html">Validation</a>. This page covers what is specific to Python.</p>
 <h2 id="installation">Installation</h2>
 <p>The runtime core requires Python 3.12 or newer and has no third-party dependencies:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>apitomy-flow<span class="w">                    </span><span class="c1"># runtime core</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"apitomy-flow[document-tools]"</span><span class="w">  </span><span class="c1"># adds RFC 8785 content revisions and change sets</span>
 </span></code></pre></div>
-<p>The distribution is not yet published to PyPI (see <a href="current-contracts.html">current contracts</a>); build it from
-source with <code>uv build --project engine-python</code> and install the wheel from <code>engine-python/dist/</code>. The import package is
-<code>apitomy_flow</code>; the package ships <code>py.typed</code> type information.</p>
+<p>The distribution is published to <a href="https://pypi.org/project/apitomy-flow/">PyPI</a> from 4.0.1 on, with the same
+version number as the Java and npm artifacts. Pick the release that matches the engines you exchange instances
+with. The import package is <code>apitomy_flow</code>; the package ships <code>py.typed</code> type information.</p>
+<h2 id="java-and-python-names">Java and Python names</h2>
+<p>Python uses snake_case for methods and attributes, and attributes instead of record accessor methods
+(<code>instance.active_branches</code>, not <code>instance.activeBranches()</code>). <code>null</code> is <code>None</code>. Other differences:</p>
+<table>
+<thead>
+<tr>
+<th>Java</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NodeExecutorProvider.fromList(a, b)</code></td>
+<td><code>ExecutorProvider.from_list([a, b])</code>, or subclass <code>ExecutorProvider</code></td>
+</tr>
+<tr>
+<td><code>matchesEvent(workflow, instance, nodeId, event)</code></td>
+<td><code>matches_event(workflow, instance, event, node_id=...)</code></td>
+</tr>
+<tr>
+<td><code>getHumanTaskInfo(workflow, instance, nodeId)</code> and the other info overloads</td>
+<td><code>get_human_task_info(workflow, instance, node_id=None)</code></td>
+</tr>
+<tr>
+<td><code>ActionInfo.inputs()</code>, <code>expectedOutputs()</code></td>
+<td><code>ActionInfo.resolved_inputs</code>, <code>expected_outputs</code></td>
+</tr>
+<tr>
+<td><code>WorkflowErrorHandler.handleError(...)</code>, plus legacy <code>handleNodeError</code> / <code>handleNoMatchingEdge</code></td>
+<td><code>WorkflowErrorHandler.handle_error(...)</code> only</td>
+</tr>
+<tr>
+<td><code>ErrorResolution.transitionTo(nodeId)</code></td>
+<td><code>ErrorResolution.transition_to(nodeId)</code></td>
+</tr>
+<tr>
+<td><code>IllegalStateException</code></td>
+<td><code>WorkflowStateError</code></td>
+</tr>
+<tr>
+<td><code>WorkflowValidationException</code></td>
+<td><code>WorkflowValidationError</code></td>
+</tr>
+<tr>
+<td><code>ConditionEvaluationException</code></td>
+<td><code>ExpressionError</code> (import it from <code>apitomy_flow.expressions</code>)</td>
+</tr>
+<tr>
+<td><code>new WorkflowValidator().validate(workflow)</code></td>
+<td><code>validate_workflow(workflow)</code>, or <code>validate_document(data)</code> for raw JSON</td>
+</tr>
+<tr>
+<td>Jackson binding of <code>Workflow</code> and <code>WorkflowInstance</code></td>
+<td><code>workflow_from_dict</code> / <code>load_workflow</code>, <code>load_instance</code> / <code>dump_instance</code></td>
+</tr>
+<tr>
+<td><code>node.typedConfig()</code></td>
+<td><code>node.typed_config()</code> (views in <code>apitomy_flow.config</code>)</td>
+</tr>
+<tr>
+<td><code>ContentRevision.of</code>, <code>ChangeSets.apply</code> / <code>applyChecked</code></td>
+<td><code>document_tools.content_revision</code>, <code>apply_changeset</code> / <code>apply_changeset_checked</code></td>
+</tr>
+<tr>
+<td><code>java.time.Instant</code>, <code>java.time.Duration</code></td>
+<td><code>apitomy_flow.Instant</code>, <code>apitomy_flow.Duration</code> (nanosecond precision)</td>
+</tr>
+</tbody>
+</table>
+<p>A few data fields keep their wire spelling in Python: <code>ValidationProblem.nodeId</code> / <code>edgeId</code>,
+<code>WorkflowError.nodeId</code> / <code>edgeId</code>, <code>ErrorResolution.targetNodeId</code> and <code>ChangeSetError.opIndex</code>; the
+parameter of <code>ErrorResolution.transition_to</code> is also named <code>nodeId</code>.</p>
 <h2 id="complete-example">Complete example</h2>
 <p>This example registers a synchronous executor, parks on a human task, persists and reloads the waiting
 instance, and completes the task. It is verified in CI against the installed wheel and sdist
@@ -1754,7 +1852,7 @@ round trips exactly.</p>
 <code>executor-lookup</code>, <code>execution</code>, <code>result-validation</code>, <code>output-validation</code>, <code>output-mapping</code>,
 <code>edge-condition</code>, <code>edge-selection</code>, <code>error-handler</code>) and the offending node, edge, or expression. A
 <code>WorkflowErrorHandler.handle_error(instance, node, result, error)</code> returns an <code>ErrorResolution</code>:
-<code>ErrorResolution.fail()</code>, <code>ErrorResolution.retry()</code> or <code>ErrorResolution.transition_to(node_id)</code>. Without a
+<code>ErrorResolution.fail()</code>, <code>ErrorResolution.retry()</code> or <code>ErrorResolution.transition_to(nodeId)</code>. Without a
 handler every error fails the instance. The same budgets as Java apply: 100 driver units per advancement and
 ten local executor retries after the first attempt. Routing RETRY re-evaluates edges without re-running the
 completed action. An exception raised by the error handler fails the instance once.</p>
@@ -1771,20 +1869,27 @@ Host exception handling catches <code>Exception</code>, never <code>BaseExceptio
 <li>Operators by increasing precedence: <code>?:</code>, <code>||</code>/<code>or</code>, <code>&amp;&amp;</code>/<code>and</code>, <code>==</code>/<code>eq</code> <code>!=</code>/<code>ne</code>, <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>
   (<code>lt</code> <code>gt</code> <code>le</code> <code>ge</code>), string concatenation <code>+=</code>, <code>+</code> <code>-</code>, <code>*</code> <code>/</code> <code>div</code> <code>%</code> <code>mod</code>, unary <code>-</code> <code>!</code> <code>not</code>
   <code>empty</code>.</li>
-<li><code>+=</code> concatenates the text of both operands, for example <code>'Approve ' += context.amount</code>. <code>+</code> is numeric
-  addition (numeric strings are coerced), never concatenation.</li>
+<li><code>+=</code> concatenates the text of both operands, for example <code>'Approve ' += context.amount</code>. It raises an
+  <code>ExpressionError</code> when an operand is <code>null</code> (including a missing context key) or an object or array, so a
+  task title built with <code>+=</code> falls back to the node name when a value is missing. <code>+</code> is numeric addition
+  (numeric strings are coerced), never concatenation.</li>
 </ul>
 <p><strong>Unsupported syntax</strong> is classified separately from malformed syntax: lambdas (<code>-&gt;</code>), collection and map
-literals, assignment, <code>;</code> sequences, method calls, and non-ASCII identifiers. Validation reports a warning
-and evaluation raises an <code>ExpressionError</code> with category <code>unsupported</code>. <code>unsupported</code> does not certify that
+literals, assignment, <code>;</code> sequences, method calls, and non-ASCII identifiers. Evaluation raises an
+<code>ExpressionError</code> with category <code>unsupported</code>. Validation reports the <code>UNSUPPORTED_EXPRESSION_DIALECT</code> warning
+for edge conditions, task titles and bodies, correlation keys and event output mappings. It does not check
+action inputs, human-task inputs or receive-event <code>match</code> expressions, so unsupported or malformed text there
+is found only at runtime. <code>unsupported</code> does not certify that
 the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
 enter recovery, event matching returns <code>False</code>, and presentation text falls back.</p>
 <p><strong>Numeric boundary.</strong> Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
-numbers, arithmetic is binary64, <code>%</code> takes the sign of the dividend, and division by zero produces a
-non-finite value. Persisted context must contain finite JSON numbers. Integers beyond 2^53 and opaque host
-objects are outside the cross-engine guarantee. Float-valued numbers render as <code>7</code> and
-<code>100000000000000000000</code> where Java renders <code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys
-when mixing engines.</p>
+numbers (comparing one with a number, as in <code>context.flag == 1</code>, raises an <code>ExpressionError</code> rather than
+returning <code>false</code>), arithmetic is binary64, <code>%</code> takes the sign of the dividend, and division by zero produces
+a non-finite value. Persisted context must contain finite JSON numbers. The engine does not check this when
+values enter; <code>dump_instance</code> raises <code>TypeError</code> for a non-finite number, so keep division by zero out of
+output mappings and executor results. Integers beyond 2^53 and opaque host objects are outside the
+cross-engine guarantee. Float-valued numbers render as <code>7</code> and <code>100000000000000000000</code> where Java renders
+<code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys when mixing engines.</p>
 <p><strong>Differences from the browser simulator.</strong> Python shares the browser's expression semantics and renders
 template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:
 the browser does not execute actions, fire timers, apply recovery, or persist runtime instances, and it
@@ -1821,6 +1926,8 @@ imports it.</p>
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1875,7 +1982,7 @@ imports it.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

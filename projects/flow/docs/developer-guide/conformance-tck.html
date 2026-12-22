@@ -1567,8 +1567,10 @@ difference is <code>intentional</code> or a <code>tracked-defect</code>. There i
 <li>Write expectations by hand from the reviewed Java behavior or specification, never by copying an
    implementation's output. Use the closed assertion operators (<code>equals</code>, <code>containsFields</code>, <code>absent</code>,
    <code>present</code>, <code>matchesPattern</code>, <code>length</code>, <code>containsElement</code>, <code>noElementMatching</code>).</li>
-<li>Add the ID to <code>manifest.json</code>, map any native test it replaces in <code>migration-map.json</code>, then run
-   <code>validate</code>, the <code>tools/tck</code> tests and the adapters.</li>
+<li>For hand-written case files, add the ID to <code>manifest.json</code>; <code>build.py</code> updates the manifest for the cases
+   it generates. Map any native test the case replaces in <code>migration-map.json</code> (<code>mapmig.py</code> in the same
+   directory refreshes the runtime records), then run <code>validate</code>, the <code>tools/tck</code> tests and the adapters:
+   <code>python3 tools/tck/scripts/runtime_cases/build.py</code> regenerates the builder's cases.</li>
 </ol>
 <p>Never change an existing expected value to make an implementation pass. Fix the implementation, or record a
 reviewed deviation with evidence.</p>
@@ -1627,6 +1629,8 @@ still required for real browser integration, rendering and the packed-library co
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1681,7 +1685,7 @@ still required for real browser integration, rendering and the packed-library co
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>

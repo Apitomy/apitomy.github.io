@@ -441,10 +441,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-components" class="md-nav__link">
+  <a href="#components" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two Components
+        Components
       
     </span>
   </a>
@@ -1368,10 +1368,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-components" class="md-nav__link">
+  <a href="#components" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two Components
+        Components
       
     </span>
   </a>
@@ -1445,8 +1445,8 @@
 <h1 id="apitomy-flow">Apitomy Flow</h1>
 <p><strong>Lightweight visual workflow engine for orchestrating long-running project lifecycles.</strong></p>
 <p>Apitomy Flow is a standalone library designed to integrate into <a href="https://www.apitomy.io/">Apitomy</a> products.
-It provides a stateless workflow execution engine (Java) and a visual drag-and-drop editor (React) for
-defining and monitoring workflows.</p>
+It provides a stateless workflow execution engine, in Java and in Python, and a visual drag-and-drop
+editor (React) for defining and monitoring workflows.</p>
 <h2 id="key-features">Key Features</h2>
 <ul>
 <li><strong>Directed graph workflows</strong> with 6 node types and conditional edge routing</li>
@@ -1458,35 +1458,47 @@ defining and monitoring workflows.</p>
 <li><strong>Parallel fork/join and pending actions</strong> support multiple parked branches</li>
 <li><strong>Routing simulation and definition diff</strong> support authoring and review</li>
 </ul>
-<h2 id="two-components">Two Components</h2>
+<h2 id="components">Components</h2>
 <table>
 <thead>
 <tr>
 <th>Component</th>
+<th>Package</th>
 <th>Technology</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Engine</strong></td>
+<td><strong>Engine (Java)</strong></td>
+<td><code>io.apitomy:apitomy-flow-engine</code> (Maven)</td>
 <td>Java 21, pure library</td>
 <td>Workflow execution, validation, event correlation</td>
 </tr>
 <tr>
+<td><strong>Engine (Python)</strong></td>
+<td><code>apitomy-flow</code> (PyPI)</td>
+<td>Python 3.12+, no dependencies</td>
+<td>The same engine for Python applications</td>
+</tr>
+<tr>
 <td><strong>UI</strong></td>
+<td><code>@apitomy/flow-ui</code> (npm)</td>
 <td>React 19, TypeScript</td>
 <td><code>WorkflowEditor</code>, <code>WorkflowViewer</code>, and <code>WorkflowDiffViewer</code></td>
 </tr>
 </tbody>
 </table>
-<p>The engine has no framework dependencies — it works in any Java application. The visual editor is a
-React component library that consuming applications import and render.</p>
+<p>Both engines run the same workflow definitions and read and write the same instance JSON, so one engine can
+resume an instance the other saved. Neither has framework dependencies. The Java engine supports full Jakarta
+EL in expressions; the Python engine supports a subset (see <a href="user-guide/python-engine.html">Python Engine</a>). The
+visual editor is a React component library that consuming applications import and render. All three packages
+are released together under one version number.</p>
 <h2 id="getting-started">Getting Started</h2>
-<p>These guides describe the source branch, including pending C1–C14 changes, rather than guaranteeing
-availability in a published artifact. Start with <a href="user-guide/current-contracts.html">current contracts</a>.</p>
+<p>Code examples show the Java and Python engines side by side; choose a tab once and every page follows it.
+See <a href="user-guide/current-contracts.html">current contracts</a> for compatibility.</p>
 <ul>
-<li><a href="getting-started/installation.html">Installation</a> — Maven coordinates and npm package</li>
+<li><a href="getting-started/installation.html">Installation</a> — Maven, PyPI and npm packages</li>
 <li><a href="getting-started/quick-start.html">Quick Start</a> — Run your first workflow in minutes</li>
 </ul>
 <h2 id="user-guide">User Guide</h2>
@@ -1494,6 +1506,7 @@ availability in a published artifact. Start with <a href="user-guide/current-con
 <li><a href="user-guide/workflow-model.html">Workflow Model</a> — nodes, edges, and instances</li>
 <li><a href="user-guide/typed-configuration.html">Typed Configuration</a> — wire schema and source migration</li>
 <li><a href="user-guide/engine-usage.html">Engine Usage</a> — running and resuming workflows with <code>WorkflowEngine</code></li>
+<li><a href="user-guide/python-engine.html">Python Engine</a> — Python names, expression subset, and Java interchange</li>
 <li><a href="user-guide/node-executors.html">Node Executors</a> — implementing action nodes</li>
 <li><a href="user-guide/error-handling.html">Error Handling</a> — fail / retry / transition strategies</li>
 <li><a href="user-guide/event-correlation.html">Event Correlation</a> — matching external events to waiting instances</li>
@@ -1535,6 +1548,8 @@ availability in a published artifact. Start with <a href="user-guide/current-con
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1589,7 +1604,7 @@ availability in a published artifact. Start with <a href="user-guide/current-con
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>

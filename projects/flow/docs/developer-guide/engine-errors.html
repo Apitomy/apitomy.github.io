@@ -1443,12 +1443,13 @@ exception object for executor, edge-condition, and event-mapping failures. Expli
 still reach legacy handlers with their result and a null exception. Newly diagnosed input, missing-output,
 and malformed-result failures supply a <code>WorkflowError</code> through the existing exception parameter.
 Handlers needing all identities can override <code>handleError</code> (or extend <code>DefaultErrorHandler</code> and override it).</p>
-<p><code>FAIL</code> preserves the diagnostic in the existing string <code>WorkflowInstance.failureReason</code>; no JSON field
-names or result/resolution record shapes change. <code>onWorkflowFailed</code> receives the structured error. A
-throwing or malformed handler fails once with phase <code>ERROR_HANDLER</code>, retaining the handler exception as
-cause and the original <code>WorkflowError</code> as a suppressed exception; both appear in the failure reason.
-Failure text is for operators, not a stable parser format. Expressions, exception messages, and explicit
-FAILED output diagnostics can contain host data; apply the host's normal access and retention policies.</p>
+<p><code>FAIL</code> preserves the diagnostic in the existing string <code>WorkflowInstance.failureReason</code>; no JSON field names
+or result/resolution record shapes change. <code>onWorkflowFailed</code> receives the structured error, or null for
+engine limits such as an exhausted driver budget. A throwing or malformed handler fails once with phase
+<code>ERROR_HANDLER</code>, retaining the handler exception as cause and the original <code>WorkflowError</code> as a suppressed
+exception; both appear in the failure reason. Failure text is for operators, not a stable parser format.
+Expressions, exception messages, and explicit FAILED output diagnostics can contain host data; apply the
+host's normal access and retention policies.</p>
 <h2 id="input-policy-and-recovery">Input policy and recovery</h2>
 <p>Action inputs are resolved before provider lookup or executor side effects. Human-task inputs are checked
 on entry before parking. Evaluation exceptions default to workflow failure, not a substituted null input.
@@ -1548,6 +1549,8 @@ and idempotent work dispatch for durable integration; throwing from a callback d
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1602,7 +1605,7 @@ and idempotent work dispatch for durable integration; throwing from a callback d
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
