@@ -1027,6 +1027,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Supported join topology">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#recovery-inside-a-region" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recovery inside a region
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1381,6 +1398,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Supported join topology">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#recovery-inside-a-region" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recovery inside a region
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1529,6 +1563,13 @@ simulator apply the same rules; unsupported topology fails simulation before any
 <p>These checks are structural: conditions are not assumed to be always true or mutually exhaustive.
 Runtime condition failures, missing matching edges, and loops exceeding the transition limit still fail
 at execution time. Persisted branch and join-arrival fields retain their existing format.</p>
+<h3 id="recovery-inside-a-region">Recovery inside a region</h3>
+<p>An error handler's <code>TRANSITION</code> does not follow an edge, so the engine applies the closed-region rule when
+the handler returns. While the region is unfinished, a failing branch may move within its own arm, or leave
+the region for a node that cannot lead back to it. A transition to the fork or anything before it, to the
+join, or to a sibling arm fails the instance. See
+<a href="error-handling.html#transition-targets-in-parallel-regions">transition targets in parallel regions</a> for the
+exact rule and alternatives.</p>
 <h2 id="running-it">Running it</h2>
 <p>Starting the workflow activates both branches after <code>fetch-cve</code>. The instance's <code>activeBranches</code> holds
 one entry per running branch; <code>currentNodeId</code> is <code>null</code> while both run. <code>create-report</code> fires once both

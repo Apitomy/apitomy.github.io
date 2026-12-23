@@ -1882,7 +1882,8 @@ round trips exactly.</p>
 <code>ErrorResolution.fail()</code>, <code>ErrorResolution.retry()</code> or <code>ErrorResolution.transition_to(nodeId)</code>. Without a
 handler every error fails the instance. The same budgets as Java apply: 100 driver units per advancement and
 ten local executor retries after the first attempt. Routing RETRY re-evaluates edges without re-running the
-completed action. An exception raised by the error handler fails the instance once.</p>
+completed action. An exception raised by the error handler fails the instance once, and so does a transition
+that would disturb an <a href="error-handling.html#transition-targets-in-parallel-regions">unfinished parallel region</a>.</p>
 <p><code>WorkflowEventListener</code> callbacks (<code>on_workflow_started</code>, <code>on_node_entered</code>, <code>on_node_completed</code>,
 <code>on_edge_followed</code>, <code>on_workflow_completed</code>, <code>on_workflow_failed</code>, <code>on_workflow_cancelled</code>) are synchronous
 observations, not transaction boundaries. Each listener exception is logged and swallowed independently.

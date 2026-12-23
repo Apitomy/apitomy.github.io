@@ -2295,7 +2295,9 @@ event, or wait node.</p>
 <p>Key semantics:</p>
 <ul>
 <li><strong>AND-join (wait-for-all).</strong> A join node fires once, only after every parallel branch has arrived.
-  Arrivals accumulate in <code>joinArrivals</code> until the last one lands.</li>
+  Arrivals accumulate in <code>joinArrivals</code> until the last one lands. Error recovery cannot bypass this:
+  <a href="error-handling.html#transition-targets-in-parallel-regions">transitions that would re-enter an unfinished region</a>
+  are rejected.</li>
 <li><strong>Fail-fast.</strong> If any branch fails and is not recovered by an error handler, the whole instance
   transitions to <code>FAILED</code>; sibling branches stop.</li>
 <li><strong>END cancels siblings.</strong> An <code>end</code> node reached on any branch terminates the entire instance.</li>
