@@ -1903,7 +1903,7 @@ Host exception handling catches <code>Exception</code>, never <code>BaseExceptio
 <p><strong>Unsupported syntax</strong> is classified separately from malformed syntax: lambdas (<code>-&gt;</code>), collection and map
 literals, assignment, <code>;</code> sequences, method calls, and non-ASCII identifiers. Evaluation raises an
 <code>ExpressionError</code> with category <code>unsupported</code>. Validation reports the <code>UNSUPPORTED_EXPRESSION_DIALECT</code> warning
-for edge conditions, task titles and bodies, correlation keys and event output mappings. It does not check
+for edge conditions, task titles, bodies and assignees, correlation keys and event output mappings. It does not check
 action inputs, human-task inputs or receive-event <code>match</code> expressions, so unsupported or malformed text there
 is found only at runtime. <code>unsupported</code> does not certify that
 the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
@@ -1915,7 +1915,7 @@ a non-finite value. Persisted context must contain finite JSON numbers. The engi
 values enter; <code>dump_instance</code> raises <code>TypeError</code> for a non-finite number, so keep division by zero out of
 output mappings and executor results. Integers beyond 2^53 and opaque host objects are outside the
 cross-engine guarantee. Float-valued numbers render as <code>7</code> and <code>100000000000000000000</code> where Java renders
-<code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys when mixing engines.</p>
+<code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys or assignees when mixing engines.</p>
 <p><strong>Differences from the browser simulator.</strong> Python shares the browser's expression semantics and renders
 template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:
 the browser does not execute actions, fire timers, apply recovery, or persist runtime instances, and it
@@ -1982,7 +1982,7 @@ category <code>evaluation</code>. The functions never modify <code>context</code
 <h2 id="java-and-python-instance-interchange">Java and Python instance interchange</h2>
 <p>Instance JSON written by either runtime can be resumed by the other for the portable contract: pending
 actions, parked human tasks, waits and receivers, nested parallel arrivals, event mappings, timeout paths,
-recorded history input/title/body, and recovery after resume. Timestamps keep nanosecond text. The TCK
+recorded history input/title/body/assignees, and recovery after resume. Timestamps keep nanosecond text. The TCK
 checks Java→Python, Python→Java, and both same-runtime controls on every build.</p>
 <p>Interchange does not cover executor implementations (each host registers its own), opaque host objects in
 context, non-finite or very large numbers, float-valued correlation keys, or definitions that need Jakarta

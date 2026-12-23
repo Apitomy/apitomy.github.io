@@ -1773,7 +1773,7 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
 <h3 id="human-task">Human Task</h3>
 <p>Blocks until a human responds. The engine sets the instance to <code>WAITING</code> status.</p>
 <ul>
-<li><strong>Config</strong>: The engine interprets five keys:<ul>
+<li><strong>Config</strong>: The engine interprets six keys:<ul>
 <li><code>title</code> (String, optional) — an EL expression computing the task title, e.g. the subject of the item
   in a task inbox. Join text and values with the EL string concatenation operator <code>+=</code>
   (e.g. <code>"'Review ' += context.cveId"</code>; note that <code>+</code> is numeric addition in EL). When the title is
@@ -1785,6 +1785,12 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
   is logged. Write <code>\${</code> for a literal <code>${</code>. When the body is absent or blank, or cannot be parsed
   (e.g. an unterminated <code>${</code>), the description is used instead. The result is raw markdown and is
   <strong>not escaped</strong> — context values are inserted verbatim, so hosts must sanitize it when rendering.</li>
+<li><code>assignees</code> (List<String>, optional) — who should complete the task. Like string <code>inputs</code>, every entry
+  is an EL expression: quote a literal name (<code>"'alice'"</code>) and leave other expressions bare
+  (<code>"context.event.owner"</code>). An unquoted name such as <code>"alice"</code> is an unknown variable, not a literal.
+  Results are converted to text; an entry that fails or yields <code>null</code>, an object or a list is dropped and
+  logged. Absent or empty means the host default. The engine never interprets the values: mapping them to
+  users or groups, claiming and reassignment are host concerns.</li>
 <li><code>inputs</code> (Map<String, Object>) — expression strings or JSON literals, resolved on entry and info reads
   (e.g. <code>{"Credit Score": "context.creditScore"}</code>)</li>
 <li><code>outputs</code> (List of <code>{name, type, required}</code>) — defines the form schema for task completion</li>
@@ -1792,8 +1798,10 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
 </li>
 </ul>
 <p>The validator emits <code>MISSING_TASK_DESCRIPTION</code> and <code>MISSING_TASK_OUTPUTS</code> warnings when these are absent,
-  an <code>INVALID_TASK_TITLE_EXPRESSION</code> warning when the title is not valid EL, and an
-  <code>INVALID_TASK_BODY_EXPRESSION</code> warning when the body has an invalid or unterminated <code>${...}</code> expression.
+  an <code>INVALID_TASK_TITLE_EXPRESSION</code> warning when the title is not valid EL, an
+  <code>INVALID_TASK_BODY_EXPRESSION</code> warning when the body has an invalid or unterminated <code>${...}</code> expression, and
+  an <code>INVALID_TASK_ASSIGNEE_EXPRESSION</code> or <code>EMPTY_TASK_ASSIGNEE</code> warning for an assignee entry that is not
+  valid EL or is blank. It does not check that assignees exist.
 - <strong>Behavior</strong>: Completes when the host calls <code>completeNode</code> with the response (<code>completeCurrentNode</code> for
   one parked branch). The host validates the submitted form values.</p>
 <h3 id="receive-event">Receive Event</h3>
@@ -2000,8 +2008,8 @@ substitute for status and branch records. Each <code>HistoryEntry</code> has an 
 a missing history branch ID denotes <code>root</code>. Entries also record, when the node is entered, the <code>input</code>
 values it received (declared workflow inputs for a start node, resolved inputs for action and human-task
 nodes) and, for human-task nodes, the computed task <code>title</code> and, when the node configures a <code>body</code>, the
-rendered <code>body</code>; all are omitted when absent, so viewers can
-show per-visit values even after later nodes change the context. Timestamps serialize as ISO 8601 strings
+rendered <code>body</code>, and, when it configures <code>assignees</code>, the resolved list; all are omitted when absent, so
+viewers can show per-visit values even after later nodes change the context. Timestamps serialize as ISO 8601 strings
 with nanosecond precision, so instances move between the Java and Python engines without loss. Java uses
 Jackson 3 (built-in <code>java.time</code> support; no module registration); Python reads and writes instances with
 <code>load_instance</code> / <code>dump_instance</code>. Old instances missing branch collections normalize to empty collections

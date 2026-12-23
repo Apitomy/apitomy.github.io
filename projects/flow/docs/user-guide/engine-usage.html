@@ -1950,7 +1950,7 @@ evaluates the <a href="python-engine.html#expression-dialect">EL subset</a> over
 </div>
 <p>Returns <code>HumanTaskInfo</code> for an eligible parked human-task node, null (Python: <code>None</code>) otherwise. The record
 contains the fields below; Python spells them in snake_case (<code>node_id</code>, <code>node_name</code>, ...) and returns
-<code>outputs</code> as a tuple.</p>
+<code>outputs</code> and <code>assignees</code> as tuples.</p>
 <table>
 <thead>
 <tr>
@@ -1986,6 +1986,11 @@ contains the fields below; Python spells them in snake_case (<code>node_id</code
 <td>Rich task content as raw markdown: the node's <code>body</code> template rendered, else the <code>description</code></td>
 </tr>
 <tr>
+<td><code>assignees</code></td>
+<td>List<String></td>
+<td>Who should complete the task, resolved from the node's <code>assignees</code>; empty means the host default</td>
+</tr>
+<tr>
 <td><code>inputs</code></td>
 <td>Map<String, Object></td>
 <td>Display labels as keys, resolved context values as values</td>
@@ -2008,6 +2013,10 @@ body still renders. When the node has no body, or the template cannot be parsed,
 <code>description</code> (possibly <code>null</code>), so hosts can always render <code>body</code> as the main task content. The value is
 <strong>raw, unescaped markdown</strong>: context values are inserted verbatim and may contain markdown, HTML, or links
 from external data, so hosts must sanitize it when rendering.</p>
+<p><code>assignees</code> is resolved each time the info is read, in authored order. Entries that fail or yield <code>null</code>, an
+object or a list are dropped and logged as a warning, so check for an empty list even when the node
+configures assignees. The strings are opaque to the engine: the host maps them to its users or groups. The
+list resolved when the task was entered is kept on its history entry.</p>
 <h3 id="output-field-metadata">Output field metadata</h3>
 <p>Each <code>OutputDefinition</code> describes one form field a person fills in to complete the task. Only <code>name</code>
 is required; every other attribute is optional and backward-compatible — an output that declares only
