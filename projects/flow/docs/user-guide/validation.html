@@ -1778,7 +1778,7 @@ expression/duration differences. Neither a manual rule count nor schema validity
 <p>The <a href="https://github.com/Apitomy/apitomy-flow">repository</a> is the source authority; select the relevant
 branch/tag when browsing it. <a href="../developer-guide/documentation-checks.html">Documentation checks</a> execute
 the fixtures. We intentionally do not maintain a numeric total: codes can be reused by shape/semantic
-checks, some have multiple severities, and full-EL/browser boundaries are not identical.</p>
+checks, some have multiple severities, and import boundaries are not identical.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="java">Java</h3>
 <div class="language-java highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">WorkflowValidator</span><span class="w"> </span><span class="n">validator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">WorkflowValidator</span><span class="p">();</span>
@@ -2124,7 +2124,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 </tr>
 <tr>
 <td><code>UNSUPPORTED_EXPRESSION_DIALECT</code></td>
-<td>Browser-only: expression uses syntax outside the supported subset; validate with Java</td>
+<td>Expression uses syntax outside the supported <a href="workflow-model.html#expressions">subset</a> and fails at runtime</td>
 </tr>
 <tr>
 <td><code>WIDGET_TYPE_MISMATCH</code></td>
@@ -2167,7 +2167,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 <tr>
 <td><code>INVALID_OUTPUT_EXPRESSION</code></td>
 <td>ERROR</td>
-<td>Invalid expression syntax (browser subset or Java EL respectively)</td>
+<td>Malformed expression syntax</td>
 </tr>
 <tr>
 <td><code>DUPLICATE_OUTPUT_NAME</code></td>
@@ -2177,7 +2177,7 @@ Some codes in later tables can therefore be errors for malformed types and warni
 <tr>
 <td><code>UNSUPPORTED_EXPRESSION_DIALECT</code></td>
 <td>WARNING</td>
-<td>Browser cannot validate this syntax; consult Java</td>
+<td>Syntax outside the supported subset; the mapping fails at runtime</td>
 </tr>
 </tbody>
 </table>
@@ -2263,19 +2263,18 @@ are errors; <code>TIMEOUT_EDGE_WITH_CONDITION</code> is a warning. Browser impor
 <code>warning</code>), <code>nodeId</code>, <code>edgeId</code>, <code>field</code> and <code>message</code>.</p>
 <h2 id="rule-coverage">Rule Coverage</h2>
 <p>Both validators check structure and semantics; shared JSON conformance fixtures pin selected problem
-codes, severities and affected node/edge IDs. The Java validator remains authoritative for full EL. The
-Python validator checks expressions against the EL subset that the Python engine evaluates; as in the browser,
-expressions outside the subset produce the <code>UNSUPPORTED_EXPRESSION_DIALECT</code> warning. Like the other
-validators, it checks edge conditions, task titles, bodies and assignees, correlation keys and event output mappings,
-but not action inputs, human-task inputs or receive-event <code>match</code> expressions.</p>
+codes, severities and affected node/edge IDs. The Java, Python
+and browser validators check expressions against the same EL subset; expressions outside it produce the
+<code>UNSUPPORTED_EXPRESSION_DIALECT</code> warning. All three check edge conditions, task titles, bodies and assignees,
+correlation keys and event output mappings, but not action inputs, human-task inputs or receive-event <code>match</code> expressions.</p>
 <p>Diagnostic multiplicity can differ: Java reports cyclic action strongly connected components; the
 browser stops after its first detected automated cycle. Duration checks also differ for signed and
 case-insensitive forms. Do not require the complete problem lists to be identical across runtimes.</p>
-<p>The browser uses one subset parser for edge conditions and event-output mappings. Malformed supported
+<p>Each validator uses one subset parser for edge conditions and event-output mappings. Malformed supported
 syntax produces <code>INVALID_CONDITION</code> (warning) or <code>INVALID_OUTPUT_EXPRESSION</code> (error). Valid common
-ternaries are supported. Recognized engine-only syntax instead produces the browser-only warning
-<code>UNSUPPORTED_EXPRESSION_DIALECT</code>, preserving the expression and allowing import. This warning does not
-certify validity: malformed full-EL constructs may also require Java to diagnose them.</p>
+ternaries are supported. Recognized syntax outside the subset instead produces the warning
+<code>UNSUPPORTED_EXPRESSION_DIALECT</code>, preserving the expression and allowing import. The expression fails when an
+engine evaluates it.</p>
 <p>See <a href="visual-editor.html#simulation-and-condition-testing">Simulation and Condition Testing</a> for the subset
 and simulation limits. The repository's <code>conformance/README.md</code> describes the executable contract and
 intentional differences, including numeric and duration limits.</p>

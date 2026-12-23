@@ -1466,18 +1466,18 @@ fields. Configuration extensions belong in namespaced JSON keys.</p>
 <tr>
 <td>Simulation</td>
 <td>Shared fixtures verify a browser EL/routing subset</td>
-<td>Verify real executors, timers, correlation, and full EL with Java</td>
+<td>Verify real executors, timers and correlation with the engine you run</td>
 </tr>
 <tr>
 <td>Python engine</td>
-<td>Runtime parity with Java under the EL subset; Java/Python instance interchange checked by the TCK</td>
-<td>Use Java for definitions needing full Jakarta EL</td>
+<td>Runtime parity with Java, including the EL subset; Java/Python instance interchange checked by the TCK</td>
+<td>Compute values that need other syntax in an action or host code</td>
 </tr>
 </tbody>
 </table>
 <h2 id="python-engine-and-shared-tck">Python engine and shared TCK</h2>
-<p>The <a href="python-engine.html">Python engine</a> (<code>apitomy-flow</code>, Python 3.12+) implements the Java runtime contract with
-the browser-compatible EL subset, not full Jakarta EL. Runtime behavior of all three implementations is pinned
+<p>The <a href="python-engine.html">Python engine</a> (<code>apitomy-flow</code>, Python 3.12+) implements the Java runtime contract,
+including the EL subset that Java, Python and the browser share. Runtime behavior of all three implementations is pinned
 by the shared <a href="../developer-guide/conformance-tck.html">conformance TCK</a>; profile-specific differences are
 listed in <code>conformance/tck/v1/deviations.json</code>. The Python distribution is published to PyPI as <code>apitomy-flow</code>
 from 4.0.1 on, under the same version number and release tag as the Java and npm artifacts.</p>
@@ -1492,7 +1492,10 @@ from 4.0.1 on, under the same version number and release tag as the Java and npm
   <code>currentNodeId</code> alone cannot identify multiple parked branches.</li>
 <li>Remove duplicate executor registrations and malformed extension results; inspect structured
   <a href="../developer-guide/engine-errors.html">engine errors</a> instead of parsing <code>failureReason</code> strings.</li>
-<li>Treat browser <code>UNSUPPORTED_EXPRESSION_DIALECT</code> as “not validated here,” not “valid full Jakarta EL.”</li>
+<li><strong>Breaking for Java hosts:</strong> rewrite expressions that use Jakarta EL syntax outside the shared subset, or read
+  properties of Java objects. The Java engine now rejects them, as Python and the browser do, and
+  <code>UNSUPPORTED_EXPRESSION_DIALECT</code> means that the expression fails in every engine. See
+  <a href="workflow-model.html#migrating-java-definitions-that-use-other-el-syntax">migrating Java definitions</a>.</li>
 <li>Keep host definition and instance revisions consistent when rendering and resuming. The viewer does not
   repair an instance against an edited definition.</li>
 <li>Run <a href="../developer-guide/documentation-checks.html">executable examples and browser checks</a> against the

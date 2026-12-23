@@ -1752,8 +1752,8 @@ without a node ID returns the current or first eligible receiver, not the full s
 <p>Required for matching: an exact string match against the event's <code>type</code> field. A type mismatch rejects
 the event before checking expressions.</p>
 <h3 id="match">match</h3>
-<p>Optional EL expressions that must all evaluate to boolean <code>true</code> (AND semantics). Java evaluates
-Jakarta EL; Python evaluates the <a href="python-engine.html#expression-dialect">EL subset</a>. Two root
+<p>Optional EL expressions that must all evaluate to boolean <code>true</code> (AND semantics), written in the
+<a href="workflow-model.html#expressions">EL subset</a> that all engines share. Two root
 variables are available:</p>
 <table>
 <thead>

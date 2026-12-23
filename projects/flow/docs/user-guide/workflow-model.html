@@ -787,6 +787,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Expressions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#migrating-java-definitions-that-use-other-el-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrating Java definitions that use other EL syntax
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -1611,6 +1628,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Expressions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#migrating-java-definitions-that-use-other-el-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrating Java definitions that use other EL syntax
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -1902,10 +1936,10 @@ A missing or null <code>name</code> or <code>config</code> is accepted and read 
 </ol>
 <p>Condition expressions use <code>context</code> as the root variable.</p>
 <h4 id="expressions">Expressions</h4>
-<p>Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine evaluates
-full Jakarta EL. The Python engine and the editor's browser simulator evaluate a defined subset: property and
+<p>Conditions, inputs, titles, event matches and correlation keys are EL expressions. The Java engine, the Python
+engine and the editor's browser simulator all accept the same subset of Jakarta EL: property and
 index access, literals, and arithmetic, comparison, logical, ternary and <code>+=</code> (concatenation) operators, but
-no lambdas, method calls, assignment or collection literals. Definitions that stay within the subset route and
+no lambdas, method calls, assignment or collection literals. Definitions route and
 evaluate the same in every engine, although rendered text can differ (Java renders <code>7.0</code> where Python renders
 <code>7</code>, and formats maps and lists differently); see <a href="python-engine.html#expression-dialect">Expression dialect</a>
 for the details. In every engine, reading a property or index of <code>null</code> or of a missing value yields <code>null</code>,
@@ -1915,13 +1949,35 @@ is <code>true</code>. Examples:</p>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>context.score &gt; 80
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>context.approved &amp;&amp; context.reviewCount &gt;= 2
 </span></code></pre></div>
+<h5 id="migrating-java-definitions-that-use-other-el-syntax">Migrating Java definitions that use other EL syntax</h5>
+<p><strong>Breaking change for Java hosts.</strong> Earlier versions of the Java engine evaluated every Jakarta EL expression,
+so a definition could run on Java and fail in Python and the editor. The Java engine now accepts only the shared
+subset. These no longer evaluate:</p>
+<ul>
+<li>method and function calls (<code>context.name.toUpperCase()</code>, <code>Math.max(1, 2)</code>), lambdas, list, set and map
+  literals, assignment and <code>;</code> sequences;</li>
+<li>unquoted non-ASCII names; write <code>context['café']</code> instead of <code>context.café</code>;</li>
+<li>root names other than <code>context</code> and <code>event</code>;</li>
+<li>properties of Java objects other than maps, lists, arrays and Jackson trees. Such an object can still be
+  passed through and compared. Store a map in the context if expressions need its fields;</li>
+<li>more than 50 levels of nested parentheses, ternaries, indexes or unary operators, or an expression tree
+  deeper than 200, such as a chain of more than 200 operands.</li>
+</ul>
+<p>Validate your definitions with the new version before deploying it: <code>WorkflowValidator</code> reports the <code>UNSUPPORTED_EXPRESSION_DIALECT</code>
+warning for syntax outside the subset in the <a href="validation.html#rule-coverage">locations it checks</a>. Check action and
+human-task inputs and receive-event <code>match</code> expressions with <code>new ConditionEvaluator().classify(expression)</code>.
+At runtime such an expression fails like any other failing expression at the same place. To migrate, compute the
+value in an action or in host code, store it in the context, and refer to it there:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>context.name.toUpperCase() == 'ANN'    before
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>context.upperName == 'ANN'             after an action writes upperName
+</span></code></pre></div>
 <h3 id="parallel-forkjoin">Parallel Fork/Join</h3>
 <p>A node with <strong>two or more outgoing edges that are all unconditional</strong> (no <code>condition</code> and
 <code>isDefault: false</code>) is a <strong>fork</strong>: completing it activates every outgoing branch, rather
 than choosing one. This is the parallel counterpart to conditional routing, where exactly one edge is
 taken.</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e-analyze"</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fetch-cve"</span><span class="p">,</span><span class="w"> </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"analyze-impact"</span><span class="p">,</span><span class="w"> </span><span class="nt">"priority"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"isDefault"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e-notify"</span><span class="p">,</span><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fetch-cve"</span><span class="p">,</span><span class="w"> </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"notify-team"</span><span class="p">,</span><span class="w">    </span><span class="nt">"priority"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"isDefault"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e-analyze"</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fetch-cve"</span><span class="p">,</span><span class="w"> </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"analyze-impact"</span><span class="p">,</span><span class="w"> </span><span class="nt">"priority"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"isDefault"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e-notify"</span><span class="p">,</span><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fetch-cve"</span><span class="p">,</span><span class="w"> </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"notify-team"</span><span class="p">,</span><span class="w">    </span><span class="nt">"priority"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"isDefault"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
 </span></code></pre></div>
 <p>The branches re-converge at a <strong>join</strong> — the first node reachable from every branch. A join behaves as
 an <strong>AND-join</strong>: it waits for <em>all</em> incoming parallel branches to arrive before it fires, and it fires
@@ -1939,9 +1995,9 @@ shape.</p>
 <a href="parallel-fork-join.html">the worked example</a> for a complete fork/join workflow.</p>
 <h3 id="cycles">Cycles</h3>
 <p>Edges can loop back to earlier nodes — this is intentional for retry/re-review patterns:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Human Task (approve plan)
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  → [approved] Action (implement)
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  → [rejected] Action (revise plan) → Human Task (approve plan)  // loop back
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Human Task (approve plan)
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  → [approved] Action (implement)
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  → [rejected] Action (revise plan) → Human Task (approve plan)  // loop back
 </span></code></pre></div>
 <h2 id="workflow-instance">Workflow Instance</h2>
 <p>A workflow instance is the execution's runtime state, held in a single JSON document. The host handles
@@ -2025,25 +2081,25 @@ Jackson 3 (built-in <code>java.time</code> support; no module registration); Pyt
 in Java; that alone does not synthesize parked branches for safe resume. Hosts must migrate legacy runtime
 state and retain the correct definition. See <a href="current-contracts.html">current contracts</a>.</p>
 <h3 id="status-lifecycle">Status Lifecycle</h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>          ┌─────────┐
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>          │ RUNNING  │ ← startWorkflow / completeNode
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>          └────┬─────┘
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>               │
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    ┌──────────┼──────────┐
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    ▼          ▼          ▼
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>┌────────┐ ┌──────┐ ┌───────────┐
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>│WAITING │ │ END  │ │  ERROR    │
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>│        │ │      │ │           │
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>└───┬────┘ └──┬───┘ └─────┬─────┘
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    │         │           │
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    │    ┌────▼───┐  ┌────▼───┐
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    │    │COMPLETED│  │ FAILED │
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    │    └────────┘  └────────┘
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    │
-</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>    ▼
-</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>┌──────────┐
-</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>│CANCELLED │ ← cancelWorkflow
-</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>└──────────┘
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>          ┌─────────┐
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>          │ RUNNING  │ ← startWorkflow / completeNode
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>          └────┬─────┘
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>               │
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    ┌──────────┼──────────┐
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    ▼          ▼          ▼
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>┌────────┐ ┌──────┐ ┌───────────┐
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>│WAITING │ │ END  │ │  ERROR    │
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>│        │ │      │ │           │
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>└───┬────┘ └──┬───┘ └─────┬─────┘
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    │         │           │
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    │    ┌────▼───┐  ┌────▼───┐
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    │    │COMPLETED│  │ FAILED │
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    │    └────────┘  └────────┘
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>    │
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    ▼
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>┌──────────┐
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>│CANCELLED │ ← cancelWorkflow
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>└──────────┘
 </span></code></pre></div>
 
 

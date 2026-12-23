@@ -1617,8 +1617,8 @@
 <p><code>apitomy-flow</code> is an embeddable Python engine for the same workflow definitions and instance JSON as the
 Java engine. Like the Java engine it is stateless and synchronous: state in, updated state out. The host
 stores definitions and instances, schedules timers, stores events, and performs asynchronous work.</p>
-<p>The Python engine implements the browser-compatible <strong>EL subset</strong>, not Jakarta EL. Definitions that rely on
-full Jakarta EL must run on the Java engine. See <a href="#expression-dialect">Expression dialect</a> below.</p>
+<p>The Python engine, the Java engine and the browser simulator accept the same <strong>EL subset</strong>. See
+<a href="#expression-dialect">Expression dialect</a> below.</p>
 <p>The other guides show Python next to Java: <a href="../getting-started/quick-start.html">Quick Start</a>,
 <a href="engine-usage.html">Engine Usage</a>, <a href="node-executors.html">Node Executors</a>,
 <a href="event-correlation.html">Event Correlation</a>, <a href="error-handling.html">Error Handling</a> and
@@ -1889,11 +1889,13 @@ that would disturb an <a href="error-handling.html#transition-targets-in-paralle
 observations, not transaction boundaries. Each listener exception is logged and swallowed independently.
 Host exception handling catches <code>Exception</code>, never <code>BaseException</code>.</p>
 <h2 id="expression-dialect">Expression dialect</h2>
-<p>Conditions, inputs, titles and correlation keys use the EL subset shared with the browser simulator:</p>
+<p>Conditions, inputs, titles and correlation keys use the EL subset shared with the Java engine and the browser
+simulator:</p>
 <ul>
 <li>Root beans <code>context</code> and <code>event</code>; property access (<code>context.order.id</code>), indexes (<code>context.items[0]</code>,
-  <code>context['key with spaces']</code>) and array <code>length</code>. Reading a property or index of <code>null</code>, or with
-  a <code>null</code> index, yields <code>null</code>, so <code>context.review.approved == true</code> is <code>false</code> when <code>review</code> is missing.</li>
+  <code>context['key with spaces']</code>) and array <code>length</code> (Python and the browser only; it fails on a Java list).
+  Reading a property or index of <code>null</code>, or with a <code>null</code> index, yields <code>null</code>, so
+  <code>context.review.approved == true</code> is <code>false</code> when <code>review</code> is missing.</li>
 <li>Literals: strings in single or double quotes, numbers, <code>true</code>, <code>false</code>, <code>null</code>.</li>
 <li>Operators by increasing precedence: <code>?:</code>, <code>||</code>/<code>or</code>, <code>&amp;&amp;</code>/<code>and</code>, <code>==</code>/<code>eq</code> <code>!=</code>/<code>ne</code>, <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>
   (<code>lt</code> <code>gt</code> <code>le</code> <code>ge</code>), string concatenation <code>+=</code>, <code>+</code> <code>-</code>, <code>*</code> <code>/</code> <code>div</code> <code>%</code> <code>mod</code>, unary <code>-</code> <code>!</code> <code>not</code>
@@ -1908,9 +1910,8 @@ literals, assignment, <code>;</code> sequences, method calls, and non-ASCII iden
 <code>ExpressionError</code> with category <code>unsupported</code>. Validation reports the <code>UNSUPPORTED_EXPRESSION_DIALECT</code> warning
 for edge conditions, task titles, bodies and assignees, correlation keys and event output mappings. It does not check
 action inputs, human-task inputs or receive-event <code>match</code> expressions, so unsupported or malformed text there
-is found only at runtime. <code>unsupported</code> does not certify that
-the text is valid Jakarta EL. Each call site keeps its existing failure policy: routing and input failures
-enter recovery, event matching returns <code>False</code>, and presentation text falls back.</p>
+is found only at runtime. The Java engine and validator classify and reject the same text. Each call site keeps
+its existing failure policy: routing and input failures enter recovery, event matching returns <code>False</code>, and presentation text falls back.</p>
 <p><strong>Numeric boundary.</strong> Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
 numbers (comparing one with a number, as in <code>context.flag == 1</code>, raises an <code>ExpressionError</code> rather than
 returning <code>false</code>), arithmetic is binary64, <code>%</code> takes the sign of the dividend, and division by zero produces
@@ -1974,7 +1975,7 @@ These functions run the engine's own evaluator, so the text behaves as it does i
 <tr>
 <td><code>UNSUPPORTED_EXPRESSION_DIALECT</code></td>
 <td><code>unsupported</code></td>
-<td>Syntax outside the subset, as described above. Evaluating it in Python always fails.</td>
+<td>Syntax outside the subset, as described above. Evaluating it always fails.</td>
 </tr>
 </tbody>
 </table>
@@ -1990,8 +1991,7 @@ actions, parked human tasks, waits and receivers, nested parallel arrivals, even
 recorded history input/title/body/assignees, and recovery after resume. Timestamps keep nanosecond text. The TCK
 checks Java→Python, Python→Java, and both same-runtime controls on every build.</p>
 <p>Interchange does not cover executor implementations (each host registers its own), opaque host objects in
-context, non-finite or very large numbers, float-valued correlation keys, or definitions that need Jakarta
-EL beyond the subset. Historical titles and bodies are preserved verbatim; a newly entered task may render
+context, non-finite or very large numbers, or float-valued correlation keys. Historical titles and bodies are preserved verbatim; a newly entered task may render
 container values differently by runtime.</p>
 <h2 id="document-tools">Document tools</h2>
 <p>With the <code>document-tools</code> extra, <code>apitomy_flow.document_tools</code> provides <code>content_revision</code> (RFC 8785
