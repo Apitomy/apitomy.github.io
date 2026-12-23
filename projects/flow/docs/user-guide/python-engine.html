@@ -1891,7 +1891,8 @@ Host exception handling catches <code>Exception</code>, never <code>BaseExceptio
 <p>Conditions, inputs, titles and correlation keys use the EL subset shared with the browser simulator:</p>
 <ul>
 <li>Root beans <code>context</code> and <code>event</code>; property access (<code>context.order.id</code>), indexes (<code>context.items[0]</code>,
-  <code>context['key with spaces']</code>) and array <code>length</code>.</li>
+  <code>context['key with spaces']</code>) and array <code>length</code>. Reading a property or index of <code>null</code>, or with
+  a <code>null</code> index, yields <code>null</code>, so <code>context.review.approved == true</code> is <code>false</code> when <code>review</code> is missing.</li>
 <li>Literals: strings in single or double quotes, numbers, <code>true</code>, <code>false</code>, <code>null</code>.</li>
 <li>Operators by increasing precedence: <code>?:</code>, <code>||</code>/<code>or</code>, <code>&amp;&amp;</code>/<code>and</code>, <code>==</code>/<code>eq</code> <code>!=</code>/<code>ne</code>, <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>
   (<code>lt</code> <code>gt</code> <code>le</code> <code>ge</code>), string concatenation <code>+=</code>, <code>+</code> <code>-</code>, <code>*</code> <code>/</code> <code>div</code> <code>%</code> <code>mod</code>, unary <code>-</code> <code>!</code> <code>not</code>
@@ -1977,7 +1978,9 @@ These functions run the engine's own evaluator, so the text behaves as it does i
 </tbody>
 </table>
 <p>Evaluation raises <code>ExpressionError</code>, whose <code>category</code> is <code>syntax</code>, <code>unsupported</code> or <code>evaluation</code>. An omitted
-<code>context</code> is empty, so its keys resolve to <code>null</code>; an omitted <code>event</code> is <code>null</code>, so <code>event.type</code> raises. Parsing
+<code>context</code> is empty and an omitted <code>event</code> is <code>null</code>, so anything read from either resolves to <code>null</code>:
+<code>event.type == 'x'</code> is then <code>false</code>, and <code>event.type != 'x'</code> is <code>true</code>. Inside a workflow, only receive-event
+matches, event keys and output mappings can read <code>event</code>; elsewhere it is an unknown name and raises. Parsing
 cannot find failures that depend on the data, or a root name other than <code>context</code> and <code>event</code>; those raise
 category <code>evaluation</code>. The functions never modify <code>context</code> or <code>event</code>.</p>
 <h2 id="java-and-python-instance-interchange">Java and Python instance interchange</h2>

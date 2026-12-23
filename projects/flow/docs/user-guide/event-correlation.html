@@ -1774,6 +1774,8 @@ variables are available:</p>
 </tbody>
 </table>
 <p>If <code>match</code> is absent or empty, any event of the correct type matches.</p>
+<p>Reading a field of an absent object yields <code>null</code>, so <code>event.pull_request.merged != true</code> matches an event
+without a <code>pull_request</code>. Add <code>event.pull_request != null</code> to require the object.</p>
 <h3 id="timeouts">Timeouts</h3>
 <p><code>timeout</code> is an optional positive ISO 8601 duration. When it is set, the node needs exactly one outgoing
 edge marked <code>"isTimeout": true</code>; that edge is the path taken when no matching event arrives in time.</p>
