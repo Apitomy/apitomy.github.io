@@ -861,6 +861,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#expressions-outside-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions outside a workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#java-and-python-instance-interchange" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1550,6 +1561,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#expressions-outside-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions outside a workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#java-and-python-instance-interchange" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1654,7 +1676,11 @@ with. The import package is <code>apitomy_flow</code>; the package ships <code>p
 </tr>
 <tr>
 <td><code>ConditionEvaluationException</code></td>
-<td><code>ExpressionError</code> (import it from <code>apitomy_flow.expressions</code>)</td>
+<td><code>ExpressionError</code></td>
+</tr>
+<tr>
+<td><code>ConditionEvaluator.evaluate</code>, <code>resolve</code>, <code>isValid</code></td>
+<td><code>evaluate_condition</code>, <code>resolve_expression</code>, <code>validate_expression</code> (see <a href="#expressions-outside-a-workflow">Expressions outside a workflow</a>)</td>
 </tr>
 <tr>
 <td><code>new WorkflowValidator().validate(workflow)</code></td>
@@ -1895,6 +1921,64 @@ template containers as compact JSON (Java uses map/list text). It differs where 
 the browser does not execute actions, fire timers, apply recovery, or persist runtime instances, and it
 applies start-input defaults where Python follows Java. Every difference is listed with evidence in
 <code>conformance/tck/v1/deviations.json</code>.</p>
+<h2 id="expressions-outside-a-workflow">Expressions outside a workflow</h2>
+<p>A host can use the workflow expression language for its own purposes, such as filtering which events start a
+workflow, previewing which stored events a filter matches, or checking an expression when a user saves it.
+These functions run the engine's own evaluator, so the text behaves as it does inside a workflow:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">apitomy_flow</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExpressionError</span><span class="p">,</span> <span class="n">evaluate_condition</span><span class="p">,</span> <span class="n">resolve_expression</span><span class="p">,</span> <span class="n">validate_expression</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">event_filter</span> <span class="o">=</span> <span class="s2">"event.type == 'order' &amp;&amp; event.payload.value &lt; context.limit"</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># When the filter is saved: report problems without evaluating it</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">for</span> <span class="n">problem</span> <span class="ow">in</span> <span class="n">validate_expression</span><span class="p">(</span><span class="n">event_filter</span><span class="p">):</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># When an event arrives: decide whether it starts a workflow</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">event</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"order"</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}}</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">matched</span> <span class="o">=</span> <span class="n">evaluate_condition</span><span class="p">(</span><span class="n">event_filter</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="p">{</span><span class="s2">"limit"</span><span class="p">:</span> <span class="mi">100</span><span class="p">},</span> <span class="n">event</span><span class="o">=</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">except</span> <span class="n">ExpressionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># for example, a comparison of incompatible types</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">error</span><span class="o">.</span><span class="n">detail</span><span class="p">)</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">matched</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Any expression can also be resolved to its value</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">payload</span> <span class="o">=</span> <span class="n">resolve_expression</span><span class="p">(</span><span class="s2">"event.payload"</span><span class="p">,</span> <span class="n">event</span><span class="o">=</span><span class="n">event</span><span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li><code>evaluate_condition(expression, *, context=None, event=None)</code> returns <code>True</code> only for a boolean <code>true</code>
+  result; <code>1</code> and <code>'true'</code> are not coerced. <strong>A blank or <code>None</code> expression is <code>True</code></strong>, like an edge without a
+  condition, so an empty filter matches everything.</li>
+<li><code>resolve_expression(expression, *, context=None, event=None)</code> returns the value, or <code>None</code> for a blank or
+  <code>None</code> expression. Objects and arrays are new <code>dict</code> and <code>list</code> values that you can change freely. Opaque host
+  objects are returned by reference, and division by zero gives a non-finite float.</li>
+<li><code>validate_expression(expression)</code> parses without evaluating and returns a tuple of <code>ExpressionProblem</code>
+  (<code>code</code>, <code>category</code>, <code>expression</code>, <code>message</code>), empty when the expression is usable or blank.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>code</code></th>
+<th><code>category</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INVALID_EXPRESSION</code></td>
+<td><code>syntax</code></td>
+<td>Malformed text. The workflow validator reports it under a code naming the location, such as <code>INVALID_CONDITION</code>.</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED_EXPRESSION_DIALECT</code></td>
+<td><code>unsupported</code></td>
+<td>Syntax outside the subset, as described above. Evaluating it in Python always fails.</td>
+</tr>
+</tbody>
+</table>
+<p>Evaluation raises <code>ExpressionError</code>, whose <code>category</code> is <code>syntax</code>, <code>unsupported</code> or <code>evaluation</code>. An omitted
+<code>context</code> is empty, so its keys resolve to <code>null</code>; an omitted <code>event</code> is <code>null</code>, so <code>event.type</code> raises. Parsing
+cannot find failures that depend on the data, or a root name other than <code>context</code> and <code>event</code>; those raise
+category <code>evaluation</code>. The functions never modify <code>context</code> or <code>event</code>.</p>
 <h2 id="java-and-python-instance-interchange">Java and Python instance interchange</h2>
 <p>Instance JSON written by either runtime can be resumed by the other for the portable contract: pending
 actions, parked human tasks, waits and receivers, nested parallel arrivals, event mappings, timeout paths,
