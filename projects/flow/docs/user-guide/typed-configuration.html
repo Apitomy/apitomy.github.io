@@ -1511,6 +1511,10 @@ in the runtime info/display consumers; reading configuration never writes defaul
 positions; canvas conversion uses origin for a missing position. Browser import still performs its
 existing normalization/layout of absent positions, names, configs, and edge defaults. It does not promise
 byte-identical JSON, preservation of omitted-versus-null outer record fields, or stable property order.</p>
+<p><code>WorkflowEditor</code>, <code>WorkflowViewer</code>, <code>WorkflowDiffViewer</code> and the simulation functions also accept nodes whose
+<code>name</code> or <code>config</code> is missing or null, and read them as <code>''</code> and <code>{}</code>. Unlike file import, the <code>workflow</code> prop and
+<code>handle.replace()</code> keep such nodes as authored: <code>onChange</code>, export and content revisions show the original form
+until that node itself is edited.</p>
 <h3 id="source-compatibility-and-migration">Source compatibility and migration</h3>
 <p>This strengthens the TypeScript source contract while retaining supported JSON:</p>
 <ul>

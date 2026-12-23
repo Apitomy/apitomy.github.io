@@ -1743,7 +1743,8 @@ conditions that determine routing.</p>
 TypeScript, Java and Python APIs, host extension fields, defaults, and source-compatibility guidance.</p>
 <h2 id="node-types">Node Types</h2>
 <p>Every node has an <code>id</code>, <code>type</code>, <code>name</code>, and <code>config</code> (type-specific configuration). <code>position</code> (visual
-coordinates) is optional and nullable; the browser can lay out definitions that omit it.</p>
+coordinates) is optional and nullable; the browser can lay out definitions that omit it.
+A missing or null <code>name</code> or <code>config</code> is accepted and read as an empty name or configuration.</p>
 <h3 id="start">Start</h3>
 <p>Entry point for the workflow. One per workflow.</p>
 <ul>
