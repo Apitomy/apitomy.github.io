@@ -2182,7 +2182,8 @@ routing simulation (see <a href="#simulation-and-condition-testing">Simulation a
 <li>Title (an EL expression for the task inbox subject; blank uses the node name), Description, Assignees
   (each a plain name, stored as a quoted EL literal, or an expression; the host can offer
   <a href="#assignee-suggestions">suggestions</a>), Inputs
-  (label/expression pairs), and Outputs (human task nodes). Each output is a
+  (label/expression pairs), Outputs, and Timeout (human task nodes; connect the node's bottom <em>timeout</em> port
+  to the path taken when nobody answers in time). Each output is a
   form field the assignee fills in to complete the task and supports rich authoring metadata: name,
   type dropdown, required checkbox, label, help/description text, a widget (<code>text</code> / <code>textarea</code> /
   <code>select</code>), a default value, and — for the <code>select</code> widget — an editable list of label/value

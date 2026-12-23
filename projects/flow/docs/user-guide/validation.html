@@ -1029,10 +1029,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#receive-event-timeouts" class="md-nav__link">
+  <a href="#receive-event-and-human-task-timeouts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Receive-event timeouts
+        Receive-event and human-task timeouts
       
     </span>
   </a>
@@ -1689,10 +1689,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#receive-event-timeouts" class="md-nav__link">
+  <a href="#receive-event-and-human-task-timeouts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Receive-event timeouts
+        Receive-event and human-task timeouts
       
     </span>
   </a>
@@ -2208,10 +2208,12 @@ Some codes in later tables can therefore be errors for malformed types and warni
 </tr>
 </tbody>
 </table>
-<h3 id="receive-event-timeouts">Receive-event timeouts</h3>
-<p><code>INVALID_RECEIVE_EVENT_TIMEOUT</code>, <code>MISSING_TIMEOUT_EDGE</code>, <code>MULTIPLE_TIMEOUT_EDGES</code>, <code>MISSING_EVENT_EDGE</code> and
-<code>INVALID_TIMEOUT_EDGE</code> are errors; <code>TIMEOUT_EDGE_WITH_CONDITION</code> is a warning. Browser import also reports
-<code>INVALID_EDGE_TIMEOUT</code> when <code>isTimeout</code> is not a boolean. See <a href="event-correlation.html#timeouts">Timeouts</a>.</p>
+<h3 id="receive-event-and-human-task-timeouts">Receive-event and human-task timeouts</h3>
+<p><code>INVALID_RECEIVE_EVENT_TIMEOUT</code>, <code>INVALID_HUMAN_TASK_TIMEOUT</code>, <code>MISSING_TIMEOUT_EDGE</code>, <code>MULTIPLE_TIMEOUT_EDGES</code>,
+<code>MISSING_EVENT_EDGE</code> (no normal edge beside the timeout edge, for either node type) and <code>INVALID_TIMEOUT_EDGE</code>
+are errors; <code>TIMEOUT_EDGE_WITH_CONDITION</code> is a warning. Browser import also reports <code>INVALID_EDGE_TIMEOUT</code> when
+<code>isTimeout</code> is not a boolean. See <a href="event-correlation.html#timeouts">receive-event timeouts</a> and
+<a href="engine-usage.html#human-task-timeouts">human task timeouts</a>.</p>
 <h3 id="parallel-structure-error">Parallel Structure (ERROR)</h3>
 <table>
 <thead>

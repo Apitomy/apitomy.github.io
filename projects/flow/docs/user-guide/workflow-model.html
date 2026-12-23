@@ -1794,6 +1794,7 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
 <li><code>inputs</code> (Map<String, Object>) — expression strings or JSON literals, resolved on entry and info reads
   (e.g. <code>{"Credit Score": "context.creditScore"}</code>)</li>
 <li><code>outputs</code> (List of <code>{name, type, required}</code>) — defines the form schema for task completion</li>
+<li><code>timeout</code> (String, optional) — how long to wait for an answer; see <strong>Timeout</strong> below</li>
 </ul>
 </li>
 </ul>
@@ -1803,7 +1804,12 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
   an <code>INVALID_TASK_ASSIGNEE_EXPRESSION</code> or <code>EMPTY_TASK_ASSIGNEE</code> warning for an assignee entry that is not
   valid EL or is blank. It does not check that assignees exist.
 - <strong>Behavior</strong>: Completes when the host calls <code>completeNode</code> with the response (<code>completeCurrentNode</code> for
-  one parked branch). The host validates the submitted form values.</p>
+  one parked branch). The host validates the submitted form values.
+- <strong>Timeout</strong> (optional): <code>timeout</code> is a positive ISO 8601 duration (e.g. <code>P2D</code>). As for receive-event nodes,
+  a task with a timeout must have exactly one outgoing edge with <code>isTimeout: true</code> plus at least one normal
+  edge. The host schedules a timer from <code>HumanTaskInfo.timeout()</code> and calls <code>onHumanTaskTimeout</code> when it
+  fires; the engine then follows the timeout edge. See
+  <a href="engine-usage.html#human-task-timeouts">Human Task Timeouts</a>.</p>
 <h3 id="receive-event">Receive Event</h3>
 <p>Blocks until a matching external event arrives.</p>
 <ul>
@@ -1880,7 +1886,7 @@ coordinates) is optional and nullable; the browser can lay out definitions that 
 <tr>
 <td><code>isTimeout</code></td>
 <td>boolean</td>
-<td>Receive-event timeout edge (optional, default <code>false</code>); never chosen by normal routing</td>
+<td>Receive-event or human-task timeout edge (optional, default <code>false</code>); never chosen by normal routing</td>
 </tr>
 </tbody>
 </table>

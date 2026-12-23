@@ -839,6 +839,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#human-task-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Human Task Timeouts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#getting-receive-event-info" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1617,6 +1628,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#human-task-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Human Task Timeouts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#getting-receive-event-info" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2000,6 +2022,11 @@ contains the fields below; Python spells them in snake_case (<code>node_id</code
 <td>List<OutputDefinition></td>
 <td>The form fields to complete the task (see below)</td>
 </tr>
+<tr>
+<td><code>timeout</code></td>
+<td>Duration</td>
+<td>Configured timeout to schedule, or null when the task waits indefinitely (see <a href="#human-task-timeouts">below</a>)</td>
+</tr>
 </tbody>
 </table>
 <p>Input expression strings resolve against instance context; non-string JSON inputs remain literals.</p>
@@ -2088,18 +2115,40 @@ outputs, and <code>select</code> requires <code>options</code>. The values in <c
 <code>label</code> and <code>widget</code> are populated with their defaults so the caller never has to re-derive them.</p>
 <p>These attributes are authoring metadata only. As before, the engine does <strong>not</strong> validate submitted
 human answers against the declared outputs — hosts remain responsible for validating submissions.</p>
-<h2 id="getting-receive-event-info">Getting Receive Event Info</h2>
+<h2 id="human-task-timeouts">Human Task Timeouts</h2>
+<p>When <code>HumanTaskInfo.timeout()</code> is non-null, the host stores and fires a timer for that node. When it fires,
+call:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="10:2"><input checked="checked" id="__tabbed_10_1" name="__tabbed_10" type="radio" /><input id="__tabbed_10_2" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="__tabbed_10_1">Java</label><label for="__tabbed_10_2">Python</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-java highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">ReceiveEventInfo</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">getReceiveEventInfo</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">);</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">onHumanTaskTimeout</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">nodeId</span><span class="p">);</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">info</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">get_receive_event_info</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">instance</span><span class="p">)</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># info.event_type        -&gt; "pr-merged"</span>
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># info.match_expressions -&gt; ("event.repository == context.repository", ...)</span>
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># info.lookback          -&gt; EventLookback(mode=LookbackMode.DURATION, duration=&lt;10 minutes&gt;)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">next_instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">on_human_task_timeout</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<p>The engine completes the parked task with an empty output, merges nothing into context, and follows the
+node's timeout edge (<code>isTimeout: true</code>). The same rules as for <a href="#receive-event-timeouts">receive-event
+timeouts</a> apply: the call is a no-op when the task is no longer parked, a stale timer
+matters only if the branch is parked at the node again, and a parked node without a timeout edge throws
+<code>IllegalStateException</code> (Python: <code>WorkflowStateError</code>). Each call acts only on its own node type. A host
+that closes the task in its inbox should do so when the timeout path is taken; a later <code>completeNode</code> for that
+node is rejected unless a loop has parked the branch there again, in which case it completes the new visit.</p>
+<h2 id="getting-receive-event-info">Getting Receive Event Info</h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="11:2"><input checked="checked" id="__tabbed_11_1" name="__tabbed_11" type="radio" /><input id="__tabbed_11_2" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="__tabbed_11_1">Java</label><label for="__tabbed_11_2">Python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-java highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">ReceiveEventInfo</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">getReceiveEventInfo</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">);</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">info</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">get_receive_event_info</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">instance</span><span class="p">)</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="c1"># info.event_type        -&gt; "pr-merged"</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="c1"># info.match_expressions -&gt; ("event.repository == context.repository", ...)</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># info.lookback          -&gt; EventLookback(mode=LookbackMode.DURATION, duration=&lt;10 minutes&gt;)</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2152,14 +2201,14 @@ below (Python: <code>node_id</code>, <code>event_type</code>, <code>match_expres
 <h2 id="receive-event-timeouts">Receive-Event Timeouts</h2>
 <p>When <code>ReceiveEventInfo.timeout()</code> is non-null, the host stores and fires a timer for that node. When it
 fires, call:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="11:2"><input checked="checked" id="__tabbed_11_1" name="__tabbed_11" type="radio" /><input id="__tabbed_11_2" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="__tabbed_11_1">Java</label><label for="__tabbed_11_2">Python</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="12:2"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio" /><input id="__tabbed_12_2" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="__tabbed_12_1">Java</label><label for="__tabbed_12_2">Python</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-java highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">onReceiveEventTimeout</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">nodeId</span><span class="p">);</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">onReceiveEventTimeout</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">nodeId</span><span class="p">);</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">next_instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">on_receive_event_timeout</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">next_instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">on_receive_event_timeout</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">node_id</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2172,16 +2221,16 @@ time out; a stale timer from an earlier pass is a no-op unless the branch is par
 so hosts should cancel or version their timers per activation. Calling it for a parked node that has no
 timeout edge throws <code>IllegalStateException</code> (Python: <code>WorkflowStateError</code>).</p>
 <h2 id="getting-wait-info">Getting Wait Info</h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="12:2"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio" /><input id="__tabbed_12_2" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="__tabbed_12_1">Java</label><label for="__tabbed_12_2">Python</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="13:2"><input checked="checked" id="__tabbed_13_1" name="__tabbed_13" type="radio" /><input id="__tabbed_13_2" name="__tabbed_13" type="radio" /><div class="tabbed-labels"><label for="__tabbed_13_1">Java</label><label for="__tabbed_13_2">Python</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-java highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">WaitInfo</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">getWaitInfo</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">);</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">WaitInfo</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">getWaitInfo</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">);</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">wait_info</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">get_wait_info</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="s2">"cool-down"</span><span class="p">)</span>
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="c1"># wait_info.duration -&gt; Duration of one hour; schedule a timer, then:</span>
-</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="n">instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">complete_node</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="s2">"cool-down"</span><span class="p">,</span> <span class="n">NodeResult</span><span class="p">(</span><span class="n">NodeResultStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">))</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">wait_info</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">get_wait_info</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="s2">"cool-down"</span><span class="p">)</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="c1"># wait_info.duration -&gt; Duration of one hour; schedule a timer, then:</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="n">instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">complete_node</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="s2">"cool-down"</span><span class="p">,</span> <span class="n">NodeResult</span><span class="p">(</span><span class="n">NodeResultStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">))</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2225,17 +2274,17 @@ a diagnostic <code>failureReason</code>; see <a href="error-handling.html">Error
 every branch. <code>advance</code> progresses all runnable branches; the instance stays <code>RUNNING</code> while any branch
 can still make progress and <code>WAITING</code> when every remaining branch is parked on a human task, received
 event, or wait node.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="13:2"><input checked="checked" id="__tabbed_13_1" name="__tabbed_13" type="radio" /><input id="__tabbed_13_2" name="__tabbed_13" type="radio" /><div class="tabbed-labels"><label for="__tabbed_13_1">Java</label><label for="__tabbed_13_2">Python</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="14:2"><input checked="checked" id="__tabbed_14_1" name="__tabbed_14" type="radio" /><input id="__tabbed_14_2" name="__tabbed_14" type="radio" /><div class="tabbed-labels"><label for="__tabbed_14_1">Java</label><label for="__tabbed_14_2">Python</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-java highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">startWorkflow</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p">);</span>
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1">// After a fork, more than one branch may be active at once.</span>
-</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="n">List</span><span class="o">&lt;</span><span class="n">ActiveBranch</span><span class="o">&gt;</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">instance</span><span class="p">.</span><span class="na">activeBranches</span><span class="p">();</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">startWorkflow</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p">);</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="c1">// After a fork, more than one branch may be active at once.</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="n">List</span><span class="o">&lt;</span><span class="n">ActiveBranch</span><span class="o">&gt;</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">instance</span><span class="p">.</span><span class="na">activeBranches</span><span class="p">();</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">active</span> <span class="o">=</span> <span class="n">instance</span><span class="o">.</span><span class="n">active_branches</span>  <span class="c1"># one ActiveBranch per parked branch</span>
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">instance</span><span class="o">.</span><span class="n">current_node_id</span><span class="p">)</span>  <span class="c1"># None during a multi-branch wait</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="n">active</span> <span class="o">=</span> <span class="n">instance</span><span class="o">.</span><span class="n">active_branches</span>  <span class="c1"># one ActiveBranch per parked branch</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">instance</span><span class="o">.</span><span class="n">current_node_id</span><span class="p">)</span>  <span class="c1"># None during a multi-branch wait</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2251,18 +2300,18 @@ event, or wait node.</p>
   execution state; terminal states may retain a final/failing cursor. Use <code>activeBranches</code> and status.</li>
 </ul>
 <p>Resume a specific parked branch by node id — sibling branches keep waiting:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="14:2"><input checked="checked" id="__tabbed_14_1" name="__tabbed_14" type="radio" /><input id="__tabbed_14_2" name="__tabbed_14" type="radio" /><div class="tabbed-labels"><label for="__tabbed_14_1">Java</label><label for="__tabbed_14_2">Python</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="15:2"><input checked="checked" id="__tabbed_15_1" name="__tabbed_15" type="radio" /><input id="__tabbed_15_2" name="__tabbed_15" type="radio" /><div class="tabbed-labels"><label for="__tabbed_15_1">Java</label><label for="__tabbed_15_2">Python</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-java highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1">// Complete one waiting human-task/event/wait branch, addressed by node id:</span>
-</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">completeNode</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="s">"notify-team"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1">// Complete one waiting human-task/event/wait branch, addressed by node id:</span>
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">completeNode</span><span class="p">(</span><span class="n">workflow</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="s">"notify-team"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Complete one waiting branch, addressed by node id; its siblings keep waiting:</span>
-</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="n">next_instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">complete_node</span><span class="p">(</span>
-</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>    <span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="s2">"notify-team"</span><span class="p">,</span> <span class="n">NodeResult</span><span class="p">(</span><span class="n">NodeResultStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">,</span> <span class="p">{</span><span class="s2">"acknowledged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
-</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Complete one waiting branch, addressed by node id; its siblings keep waiting:</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="n">next_instance</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">complete_node</span><span class="p">(</span>
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>    <span class="n">workflow</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="s2">"notify-team"</span><span class="p">,</span> <span class="n">NodeResult</span><span class="p">(</span><span class="n">NodeResultStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">,</span> <span class="p">{</span><span class="s2">"acknowledged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="p">)</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -2282,24 +2331,24 @@ immutable. Cyclic object graphs are outside this contract. The same ownership ap
 history payloads, result values, and typed config adapters; it is not a general-purpose object freezer.</p>
 <p>State-changing calls preserve the input snapshot. Terminal cancellation and some parked retry paths can
 return the input object itself, so do not rely on fresh identity:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="15:2"><input checked="checked" id="__tabbed_15_1" name="__tabbed_15" type="radio" /><input id="__tabbed_15_2" name="__tabbed_15" type="radio" /><div class="tabbed-labels"><label for="__tabbed_15_1">Java</label><label for="__tabbed_15_2">Python</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="16:2"><input checked="checked" id="__tabbed_16_1" name="__tabbed_16" type="radio" /><input id="__tabbed_16_2" name="__tabbed_16" type="radio" /><div class="tabbed-labels"><label for="__tabbed_16_1">Java</label><label for="__tabbed_16_2">Python</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-java highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">waiting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">startWorkflow</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p">);</span>
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">completed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">completeCurrentNode</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">waiting</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
-</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-</span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1">// 'waiting' is unchanged</span>
-</span><span id="__span-28-5"><a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="k">assert</span><span class="w"> </span><span class="n">waiting</span><span class="p">.</span><span class="na">status</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">InstanceStatus</span><span class="p">.</span><span class="na">WAITING</span><span class="p">;</span>
-</span><span id="__span-28-6"><a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="k">assert</span><span class="w"> </span><span class="n">completed</span><span class="p">.</span><span class="na">status</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">InstanceStatus</span><span class="p">.</span><span class="na">COMPLETED</span><span class="p">;</span>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">waiting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">startWorkflow</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p">);</span>
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="n">WorkflowInstance</span><span class="w"> </span><span class="n">completed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">engine</span><span class="p">.</span><span class="na">completeCurrentNode</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span><span class="w"> </span><span class="n">waiting</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1">// 'waiting' is unchanged</span>
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="k">assert</span><span class="w"> </span><span class="n">waiting</span><span class="p">.</span><span class="na">status</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">InstanceStatus</span><span class="p">.</span><span class="na">WAITING</span><span class="p">;</span>
+</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="k">assert</span><span class="w"> </span><span class="n">completed</span><span class="p">.</span><span class="na">status</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">InstanceStatus</span><span class="p">.</span><span class="na">COMPLETED</span><span class="p">;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-python highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="n">waiting</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">start_workflow</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="p">{})</span>
-</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="n">completed</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">complete_current_node</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">waiting</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
-</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># 'waiting' is unchanged</span>
-</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="k">assert</span> <span class="n">waiting</span><span class="o">.</span><span class="n">status</span> <span class="ow">is</span> <span class="n">InstanceStatus</span><span class="o">.</span><span class="n">WAITING</span>
-</span><span id="__span-29-6"><a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="k">assert</span> <span class="n">completed</span><span class="o">.</span><span class="n">status</span> <span class="ow">is</span> <span class="n">InstanceStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">waiting</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">start_workflow</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="n">completed</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">complete_current_node</span><span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">waiting</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
+</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># 'waiting' is unchanged</span>
+</span><span id="__span-31-5"><a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="k">assert</span> <span class="n">waiting</span><span class="o">.</span><span class="n">status</span> <span class="ow">is</span> <span class="n">InstanceStatus</span><span class="o">.</span><span class="n">WAITING</span>
+</span><span id="__span-31-6"><a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="k">assert</span> <span class="n">completed</span><span class="o">.</span><span class="n">status</span> <span class="ow">is</span> <span class="n">InstanceStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
 </span></code></pre></div>
 </div>
 </div>

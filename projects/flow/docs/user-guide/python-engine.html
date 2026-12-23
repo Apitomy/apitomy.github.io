@@ -1867,7 +1867,8 @@ snake_case:</p>
   atomically; a node without <code>outputs</code> does not merge event data.</li>
 <li><code>ReceiveEventInfo.timeout</code> is a <code>Duration</code>. Schedule a timer and call
   <code>on_receive_event_timeout(workflow, instance, node_id)</code> when it fires; this follows the node's timeout edge
-  and is a no-op if the branch is no longer parked.</li>
+  and is a no-op if the branch is no longer parked. Human tasks work the same way with
+  <code>HumanTaskInfo.timeout</code> and <code>on_human_task_timeout(workflow, instance, node_id)</code>.</li>
 <li><code>ReceiveEventInfo.lookback</code> is a parsed <code>EventLookback</code> (<code>LookbackMode.RUN_START</code>, <code>NONE</code> or <code>DURATION</code>
   with a <code>Duration</code>). Running the lookback search over stored events is the host's job.</li>
 </ul>
