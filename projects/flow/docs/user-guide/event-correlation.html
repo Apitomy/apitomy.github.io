@@ -1885,7 +1885,8 @@ for them.</p>
 <p>Dot notation navigates nested maps: <code>event.pull_request.number</code> reads the number inside <code>pull_request</code>.</p>
 <p>In Java, EL navigation supports nested Jackson <code>JsonNode</code> values as well as maps/lists. The public event
 parameter is still <code>Map&lt;String, Object&gt;</code>; convert a root <code>readTree</code> result to a map or place its fields/trees
-inside that map. A root <code>JsonNode</code> cannot be passed directly to <code>matchesEvent</code>. In Python, pass the event as
+inside that map. A scalar node placed directly in a map or list (including the event's <code>type</code>) is read as the
+plain value it holds. A root <code>JsonNode</code> cannot be passed directly to <code>matchesEvent</code>. In Python, pass the event as
 a mapping, for example the result of <code>json.loads</code>.</p>
 <h2 id="complete-example">Complete Example</h2>
 <h3 id="setup">Setup</h3>
