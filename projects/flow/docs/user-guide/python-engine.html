@@ -1915,11 +1915,41 @@ its existing failure policy: routing and input failures enter recovery, event ma
 <p><strong>Numeric boundary.</strong> Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
 numbers (comparing one with a number, as in <code>context.flag == 1</code>, raises an <code>ExpressionError</code> rather than
 returning <code>false</code>), arithmetic is binary64, <code>%</code> takes the sign of the dividend, and division by zero produces
-a non-finite value. Persisted context must contain finite JSON numbers. The engine does not check this when
-values enter; <code>dump_instance</code> raises <code>TypeError</code> for a non-finite number, so keep division by zero out of
-output mappings and executor results. Integers beyond 2^53 and opaque host objects are outside the
-cross-engine guarantee. Float-valued numbers render as <code>7</code> and <code>100000000000000000000</code> where Java renders
-<code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys or assignees when mixing engines.</p>
+a non-finite value. A condition may use such a value (<code>1 / 0 &gt; 5</code> is <code>true</code>), but an instance stores only finite
+numbers, so the engine rejects NaN and infinity, at any depth, where they would enter it:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Action and human-task inputs</td>
+<td><code>INPUT_RESOLUTION</code>, before the action runs or the task parks</td>
+</tr>
+<tr>
+<td>Values mapped from an event</td>
+<td><code>OUTPUT_MAPPING</code>; unmapped event fields are not checked</td>
+</tr>
+<tr>
+<td>Executor results, and results passed to <code>complete_node</code> for other nodes</td>
+<td><code>RESULT_VALIDATION</code></td>
+</tr>
+<tr>
+<td><code>start_workflow</code> context, <code>instance_from_dict</code>, <code>load_instance</code></td>
+<td><code>ValueError</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first three go to the <a href="#error-and-listener-policies">error handler</a>. <code>get_action_info</code> and
+<code>get_human_task_info</code> raise the <code>INPUT_RESOLUTION</code> error if an input has become non-finite. <code>json.loads</code> accepts
+<code>NaN</code> and reads <code>1e400</code> as infinity, so host data can contain these values. The Java engine does not check:
+it accepts them and Jackson writes them as the strings <code>"NaN"</code> and <code>"Infinity"</code>.</p>
+<p>Integers beyond 2^53 and opaque host objects are outside the cross-engine guarantee. Float-valued numbers render
+as <code>7</code> and <code>100000000000000000000</code> where Java renders <code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys or
+assignees when mixing engines.</p>
 <p><strong>Differences from the browser simulator.</strong> Python shares the browser's expression semantics and renders
 template containers as compact JSON (Java uses map/list text). It differs where the browser is a simulator:
 the browser does not execute actions, fire timers, apply recovery, or persist runtime instances, and it
