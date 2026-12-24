@@ -1945,7 +1945,8 @@ evaluate the same in every engine, although rendered text can differ (Java rende
 for the details. In every engine, reading a property or index of <code>null</code> or of a missing value yields <code>null</code>,
 as does reading with a <code>null</code> index: with no <code>context.review</code>, <code>context.review.approved == true</code> is <code>false</code> and <code>context.review.approved != true</code>
 is <code>true</code>. Text next to a number is read as a number, so <code>context.total &gt; 100</code> works when <code>total</code> is <code>"149.95"</code>;
-blank text is 0, and other text that is not a number is an error. Examples:</p>
+blank text is 0, and other text that is not a number is an error. In Java, arithmetic on a <code>BigDecimal</code> or
+<code>BigInteger</code> fails if a number has more than 2,000 digits before or after the decimal point. Examples:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>context.result.status == 'affected'
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>context.score &gt; 80
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>context.approved &amp;&amp; context.reviewCount &gt;= 2
