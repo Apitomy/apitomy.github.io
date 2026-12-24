@@ -1542,7 +1542,8 @@ fixtures.</p>
 output mappings. Blank conditions are unconditional; a conditional edge selects only boolean <code>true</code>.
 Python binds the same roots. All three implementations classify expressions as supported, malformed subset
 syntax, or unsupported dialect. Java parses each expression with the subset grammar (<code>ParsedExpression</code>) and
-evaluates accepted ones with Jakarta EL operators over maps, lists, arrays and Jackson trees.</p>
+evaluates accepted ones (<code>ExpressionEvaluator</code>, <code>Operators</code>) with Jakarta EL semantics over maps, lists, arrays and
+Jackson trees. Text next to a number is read as a number, as in Python and the browser.</p>
 <h2 id="python-engine">Python engine</h2>
 <p><code>engine-python/src/apitomy_flow</code> mirrors the Java engine's public operations with snake_case names
 (<code>start_workflow</code>, <code>complete_node</code>, <code>matches_event</code>, ...). It uses the same call-local branch queue, edge
