@@ -1740,7 +1740,7 @@ is stable and suitable for mapping to agent prompt hints.</p>
 </tr>
 <tr>
 <td><code>malformed</code></td>
-<td>The op is structurally invalid, for example a key in both <code>patch</code> and <code>unset</code>.</td>
+<td>The op is structurally invalid, for example a key in both <code>patch</code> and <code>unset</code>. The editor handle also returns it, without <code>opIndex</code>, for a change set that introduces a wrongly shaped value; see <a href="#the-editor-handle">The editor handle</a>.</td>
 </tr>
 <tr>
 <td><code>read-only</code></td>
@@ -1797,7 +1797,7 @@ Inputs must be structured-cloneable plain JSON data; a change set that cannot be
 </tr>
 <tr>
 <td><code>replace(workflow, origin?)</code></td>
-<td>Replaces the whole document as one undo step. Exits simulation first. <code>origin</code> defaults to <code>'host'</code>.</td>
+<td>Replaces the whole document as one undo step. Exits simulation first. <code>origin</code> defaults to <code>'host'</code>. Wrongly shaped values are kept and listed as problems.</td>
 </tr>
 <tr>
 <td><code>clearHighlights()</code></td>
@@ -1813,6 +1813,10 @@ Inputs must be structured-cloneable plain JSON data; a change set that cannot be
 </tr>
 </tbody>
 </table>
+<p><code>propose</code> and <code>apply</code> reject a change set that introduces a <a href="validation.html">shape error</a> as <code>malformed</code>, with a
+<code>reason</code> such as <code>Node "review": config.timeout must be a string</code>. Shape errors the document already has do not
+count, so a change set can still repair or edit such a document. Warnings and semantic errors never cause a
+rejection. The pure <code>applyChangeSet</code> functions and the Java and Python engines do not make this check.</p>
 <p><code>apply</code> produces exactly one undo step tagged with <code>origin = cs.author</code>. The <code>workflow</code> prop remains
 seed-only; use <code>replace</code> to push a new document from the host.</p>
 <p>A change never lands under a running simulation. If the user is simulating when <code>propose</code>, <code>apply</code> or
