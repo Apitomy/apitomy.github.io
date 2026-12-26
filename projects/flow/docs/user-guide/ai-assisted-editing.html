@@ -1838,9 +1838,13 @@ run is discarded. A rejected change set (for example a <code>stale</code> one) l
 <li><strong>Preview.</strong> The canvas shows the proposal on top of the current document: added elements as dashed
   ghosts, modified and removed elements marked. The canvas stays editable, but proposal elements cannot
   be edited. Clicking a changed element shows a read-only before/after view in the review bar.</li>
+<li><strong>Moving nodes during review.</strong> Dragging, arrow keys and <strong>Tidy up</strong> work as usual, and Accept, Reject and
+  staleness keep the result. Accept commits the layout shown on the canvas: existing nodes where the user left
+  them, also when the proposal renames them, and added nodes at their proposed place. An added node cannot be
+  moved until it is accepted.</li>
 <li><strong>Review bar.</strong> A floating "Proposed changes" panel at the bottom of the canvas shows the summary, author,
   change counts and a validation delta ("introduces N / fixes M", using built-in validation plus
-  <code>spi.validate</code>). <strong>Accept</strong> runs the same path as <code>apply</code>; <strong>Reject</strong> discards the proposal.</li>
+  <code>spi.validate</code>). <strong>Accept</strong> does the same as calling <code>apply</code> with the staged change set; <strong>Reject</strong> discards the proposal.</li>
 <li><strong>Staleness.</strong> Any content edit makes the staged proposal stale, including undo and redo. Layout-only
   edits do not. A stale proposal shows "Out of date" and can only be <strong>Dismiss</strong>ed.</li>
 <li><strong>Applied changes are selected.</strong> After a change set is applied (via <code>apply</code> or Accept), the elements it
@@ -1856,7 +1860,9 @@ run is discarded. A rejected change set (for example a <code>stale</code> one) l
 <li><code>'tidy'</code>: whenever a change set adds, removes or re-points nodes or edges, the whole graph is
     auto-laid-out, like the toolbar's <strong>Tidy up</strong>. The tidied layout is what the proposal preview shows, and
     Accept or <code>apply</code> commits the change and the tidy as one undo step. Renames and config changes never move
-    nodes.</li>
+    nodes. Nodes the user moves during the review stay where they were put, and the rest get the tidied layout;
+    <strong>Tidy up</strong> during the review returns every node to the tidied layout. If the proposal becomes stale, the
+    canvas shows the document's own layout again.</li>
 </ul>
 <p>Layout is not content, so either setting leaves <code>contentRevision</code> unchanged. Expose it as a user preference
   if your users differ in how much they want an agent to rearrange their graph.</p>
