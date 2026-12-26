@@ -1914,7 +1914,7 @@ is found only at runtime. The Java engine and validator classify and reject the 
 its existing failure policy: routing and input failures enter recovery, event matching returns <code>False</code>, and presentation text falls back.</p>
 <p><strong>Numeric boundary.</strong> Evaluation follows the browser's JavaScript semantics, not Python's: booleans are not
 numbers (comparing one with a number, as in <code>context.flag == 1</code>, raises an <code>ExpressionError</code> rather than
-returning <code>false</code>), arithmetic is binary64, <code>%</code> takes the sign of the dividend, and division by zero produces
+returning <code>false</code>), arithmetic is binary64 (so it rounds integers above 2^53), <code>%</code> takes the sign of the dividend, and division by zero produces
 a non-finite value. A condition may use such a value (<code>1 / 0 &gt; 5</code> is <code>true</code>), but an instance stores only finite
 numbers, so the engine rejects NaN and infinity, at any depth, where they would enter it:</p>
 <table>
@@ -1947,7 +1947,11 @@ numbers, so the engine rejects NaN and infinity, at any depth, where they would 
 <code>get_human_task_info</code> raise the <code>INPUT_RESOLUTION</code> error if an input has become non-finite. <code>json.loads</code> accepts
 <code>NaN</code> and reads <code>1e400</code> as infinity, so host data can contain these values. The Java engine does not check:
 it accepts them and Jackson writes them as the strings <code>"NaN"</code> and <code>"Infinity"</code>.</p>
-<p>Integers beyond 2^53 and opaque host objects are outside the cross-engine guarantee. Float-valued numbers render
+<p>Integers above 2^53 keep every digit when they are compared with another integer or with whole-number text, and when
+they are converted to text, as in the Java engine. A comparison with a floating-point number is binary64.
+Converting an integer of more than 640 digits to text, or comparing it with whole-number text that is also longer than
+640 digits, is an <code>ExpressionError</code>. The browser simulator rounds integers above 2^53 when it reads the JSON.</p>
+<p>Arithmetic on integers above 2^53 and opaque host objects are outside the cross-engine guarantee. Float-valued numbers render
 as <code>7</code> and <code>100000000000000000000</code> where Java renders <code>7.0</code> and <code>1.0E20</code>; do not rely on float-valued correlation keys or
 assignees when mixing engines.</p>
 <p><strong>Differences from the browser simulator.</strong> Python shares the browser's expression semantics and renders
