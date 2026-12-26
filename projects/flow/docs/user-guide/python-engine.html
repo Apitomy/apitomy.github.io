@@ -1838,6 +1838,11 @@ constructor and is immutable. The optional <code>clock</code> returns an <code>I
 <li>When external input arrives, load the instance (<code>load_instance</code>), call <code>complete_node(...)</code>, and persist
    the result. Instances are immutable; every call returns a new instance (no-op calls may return the input).</li>
 </ol>
+<p>Definitions, instances and the values in them also support <code>pickle</code> and <code>copy</code>, for example to hand one to
+another process. The copies are immutable too; use <code>thaw</code> for data you can change. <code>copy.deepcopy</code> and <code>pickle</code>
+also copy opaque host objects held in a context, and an error's cause; they fail if such an object does not
+support them. Store instances as JSON rather than pickles: a pickle can only
+be read by Python and may not load in another version of the package.</p>
 <p>Hosts serialize deliveries per instance and deduplicate them; the engine has no locking, storage or
 background threads.</p>
 <h3 id="branch-addressed-completion">Branch-addressed completion</h3>
