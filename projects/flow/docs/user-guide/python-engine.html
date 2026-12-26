@@ -1893,7 +1893,7 @@ Host exception handling catches <code>Exception</code>, never <code>BaseExceptio
 simulator:</p>
 <ul>
 <li>Root beans <code>context</code> and <code>event</code>; property access (<code>context.order.id</code>), indexes (<code>context.items[0]</code>,
-  <code>context['key with spaces']</code>) and array <code>length</code> (Python and the browser only; it fails on a Java list).
+  <code>context['key with spaces']</code>) and array <code>length</code> (<code>context.items.length</code>).
   Reading a property or index of <code>null</code>, or with a <code>null</code> index, yields <code>null</code>, so
   <code>context.review.approved == true</code> is <code>false</code> when <code>review</code> is missing.</li>
 <li>Literals: strings in single or double quotes, numbers, <code>true</code>, <code>false</code>, <code>null</code>.</li>

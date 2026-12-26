@@ -1946,8 +1946,11 @@ for the details. In every engine, reading a property or index of <code>null</cod
 as does reading with a <code>null</code> index: with no <code>context.review</code>, <code>context.review.approved == true</code> is <code>false</code> and <code>context.review.approved != true</code>
 is <code>true</code>. A number used to index an object finds the entry with the same text: <code>context.approvals[42]</code> reads
 <code>{"approvals": {"42": true}}</code>. Text next to a number is read as a number, so <code>context.total &gt; 100</code> works when
-<code>total</code> is <code>"149.95"</code>; blank text is 0, and other text that is not a number is an error. In Java, arithmetic on a
-<code>BigDecimal</code> or <code>BigInteger</code> fails if a number has more than 2,000 digits before or after the decimal point.
+<code>total</code> is <code>"149.95"</code>; blank text is 0, and other text that is not a number is an error. <code>context.items.length</code> is the
+number of elements of an array; write it with a dot, because <code>context.items['length']</code> is <code>null</code> in Python and the
+simulator. In Java, a <code>BigDecimal</code> is compared by its value, so <code>100.00</code> equals <code>100</code> and <code>19.99</code> equals the literal
+<code>19.99</code>, and arithmetic on a <code>BigDecimal</code> or <code>BigInteger</code> fails if a number has more than 2,000 digits before or after
+the decimal point.
 Examples:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>context.result.status == 'affected'
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>context.score &gt; 80
