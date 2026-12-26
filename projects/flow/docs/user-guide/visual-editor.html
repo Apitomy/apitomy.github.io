@@ -2239,6 +2239,8 @@ list is expected, is listed in the Problems panel. Text fields, lists and maps s
 document until you edit that field or remove the value; editing other list entries does not affect it. If <code>nodes</code>
 or <code>edges</code> is not a list of objects, the editor shows what it can and allows no edits except Undo and Redo until
 the document is replaced.</p>
+<p>A number that JSON cannot represent is listed as <code>NON_FINITE_NUMBER</code>: for example, <code>JSON.parse</code> reads <code>1e999</code> as
+<code>Infinity</code>. It would be exported as <code>null</code>. Typed into a JSON field, such text is kept as a draft and not converted.</p>
 <h3 id="forkjoin-hint">Fork/Join Hint</h3>
 <p>The editor tags nodes with a small corner badge showing their role in a parallel region: <strong>Fork</strong> on a
 node whose outgoing edges all run in parallel, and <strong>Join</strong> on the node where those branches
@@ -2294,7 +2296,7 @@ evaluate. Simulation is an authoring aid; verify host execution with the engine 
 <p><strong>Running a simulation:</strong></p>
 <ol>
 <li>Turn on <strong>Simulate</strong> to open the simulation panel on the right.</li>
-<li>Enter a <strong>sample start context</strong> as JSON.</li>
+<li>Enter a <strong>sample start context</strong> as JSON. Numbers too large for JavaScript, such as <code>1e999</code>, are refused.</li>
 <li>Click <strong>Start</strong>, then <strong>Step</strong> (advance one runnable branch, dispatching all children at a fork) or
    <strong>Run</strong> (repeat advancement until blocked or terminal). A Step can consume several budget units at a
    fork; it is not necessarily one transition-budget unit. <strong>Reset</strong> clears the run.</li>
@@ -2429,7 +2431,9 @@ Selection-only changes do not alter that document and do not emit <code>onChange
 <p>The validator may run synchronously or return a <code>Promise</code>, so it can perform server-backed
 checks. The editor debounces calls while the user types and ignores stale (out-of-order)
 results, so only the most recent run is ever shown. If the validator throws or rejects, its
-problems are cleared and a warning is logged; built-in validation is never affected.</p>
+problems are cleared and a warning is logged; built-in validation is never affected. A result that is not an
+array, and array entries that are not problems, are likewise ignored with a warning. An entry needs a text
+<code>message</code>, a <code>code</code> that is text or a number if it has one, and only data that can be copied (no functions).</p>
 <div class="language-ts highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">EditorSpi</span><span class="p">,</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">ValidationProblem</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@apitomy/flow-ui'</span><span class="p">;</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kd">const</span><span class="w"> </span><span class="nx">spi</span><span class="o">:</span><span class="w"> </span><span class="kt">EditorSpi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>

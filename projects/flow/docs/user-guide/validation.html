@@ -1849,7 +1849,8 @@ If preflight finds errors, semantic checks do not run on the malformed data.</p>
 <code>INVALID_TASK_ASSIGNEES</code>, <code>INVALID_MATCH_TYPE</code>, and
 <code>INVALID_LOOKBACK</code>. Browser outer-field
 checks additionally include <code>INVALID_NODES</code>, <code>INVALID_EDGES</code>, <code>INVALID_NODE_CONFIG</code>, <code>INVALID_NODE_NAME</code>,
-<code>INVALID_WORKFLOW_DESCRIPTION</code>, <code>INVALID_WORKFLOW_VERSION</code>, and edge field-type diagnostics.
+<code>INVALID_WORKFLOW_DESCRIPTION</code>, <code>INVALID_WORKFLOW_VERSION</code>, <code>NON_FINITE_NUMBER</code> (an infinite or NaN number
+anywhere in the definition, including host fields), and edge field-type diagnostics.
 Some codes in later tables can therefore be errors for malformed types and warnings for missing values.</p>
 <h3 id="structural-error">Structural (ERROR)</h3>
 <table>
